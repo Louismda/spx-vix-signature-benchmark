@@ -1,0 +1,9 @@
+{
+  "mode": "quick",
+  "seed": 94732,
+  "bounds": "all",
+  "training_paths": 25000,
+  "test_paths": 55000,
+  "steps_per_day": 1,
+  "vix_nodes_per_fixing": 3
+}

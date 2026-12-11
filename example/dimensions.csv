@@ -1,0 +1,16 @@
+constraints,dimension,status,generator
+Fixed blocks and SPX kernels,7750.0,feasible,Heston
+Plus redundant global level-2 tensor (same fixed-block target),7750.0,feasible,Heston
+Plus exact training-grid global level-2 tensor,,incompatible,Heston
+Plus observed VIX 2–3 level-2 moment,7749.0,fitted,Heston
+Plus both VIX 2–3 and 3–4 level-2 moments,7748.0,fitted,Heston
+Fixed blocks and SPX kernels,5792.0,feasible,Volterra–Stein–Stein
+Plus redundant global level-2 tensor (same fixed-block target),5792.0,feasible,Volterra–Stein–Stein
+Plus exact training-grid global level-2 tensor,,incompatible,Volterra–Stein–Stein
+Plus observed VIX 2–3 level-2 moment,5791.0,fitted,Volterra–Stein–Stein
+Plus both VIX 2–3 and 3–4 level-2 moments,5790.0,fitted,Volterra–Stein–Stein
+Fixed blocks and SPX kernels,5283.0,feasible,Rough Bergomi
+Plus redundant global level-2 tensor (same fixed-block target),5283.0,feasible,Rough Bergomi
+Plus exact training-grid global level-2 tensor,,incompatible,Rough Bergomi
+Plus observed VIX 2–3 level-2 moment,5282.0,fitted,Rough Bergomi
+Plus both VIX 2–3 and 3–4 level-2 moments,5281.0,fitted,Rough Bergomi

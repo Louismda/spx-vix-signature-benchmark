@@ -1,0 +1,16 @@
+model,block_l1_error,vix_23_squared,generator
+Guyon stitching / own Markovization,8.935994305625528e-16,66.01154171836737,Heston
+Level-2 moment only,1.889592594808004e-12,23.678831398535394,Heston
+Level-2 moment + transfer,2.484470528613114e-12,23.678831398535387,Heston
+Previous VIX,1.5829893006222978e-12,50.273591771940595,Heston
+Level-2 state,3.4569987389203305e-12,49.833604745528135,Heston
+Guyon stitching / own Markovization,7.634951698642922e-16,88.31172612779667,Volterra–Stein–Stein
+Level-2 moment only,1.7233150670370456e-12,34.82640650855954,Volterra–Stein–Stein
+Level-2 moment + transfer,2.8175787983135414e-12,34.82640650855955,Volterra–Stein–Stein
+Previous VIX,1.7424182756353712e-12,62.02708971232308,Volterra–Stein–Stein
+Level-2 state,4.485509321828021e-12,61.618855537339336,Volterra–Stein–Stein
+Guyon stitching / own Markovization,9.107298248878237e-16,82.10113352170494,Rough Bergomi
+Level-2 moment only,2.042826790973201e-12,36.420525239534314,Rough Bergomi
+Level-2 moment + transfer,2.6325244067981757e-12,36.420525239534314,Rough Bergomi
+Previous VIX,1.17557450319411e-12,58.89074504766582,Rough Bergomi
+Level-2 state,4.016118668637332e-12,58.3710926378098,Rough Bergomi

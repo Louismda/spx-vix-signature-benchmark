@@ -1,0 +1,97 @@
+model,word,mean,generator
+Guyon stitching / own Markovization,SS,0.31771598657035005,Heston
+Guyon stitching / own Markovization,SV,5.987506497551198e-17,Heston
+Guyon stitching / own Markovization,VS,6.548581121812447e-17,Heston
+Guyon stitching / own Markovization,VV,0.21635378969001537,Heston
+Level-2 moment only,SS,0.3177159865703508,Heston
+Level-2 moment only,SV,4.12198487148574e-14,Heston
+Level-2 moment only,VS,-4.103716064879359e-14,Heston
+Level-2 moment only,VV,0.21635378969001592,Heston
+Level-2 moment + transfer,SS,0.31771598657035016,Heston
+Level-2 moment + transfer,SV,3.9260478548741595e-14,Heston
+Level-2 moment + transfer,VS,-3.904342127381e-14,Heston
+Level-2 moment + transfer,VV,0.21635378969001473,Heston
+Previous VIX,SS,0.3177159865703499,Heston
+Previous VIX,SV,-2.0429187855275366e-13,Heston
+Previous VIX,VS,2.0460824874668493e-13,Heston
+Previous VIX,VV,0.21635378969001573,Heston
+Level-2 state,SS,0.31771598657034944,Heston
+Level-2 state,SV,-1.8629889297905322e-13,Heston
+Level-2 state,VS,1.864877609975002e-13,Heston
+Level-2 state,VV,0.21635378969001448,Heston
+Training Monte Carlo,SS,0.3404834628865571,Heston
+Training Monte Carlo,SV,-0.356139039820781,Heston
+Training Monte Carlo,VS,-0.0003541653045229316,Heston
+Training Monte Carlo,VV,0.2645550293034251,Heston
+Training Monte Carlo on grid,SS,0.2886179748954126,Heston
+Training Monte Carlo on grid,SV,-0.27645543337631423,Heston
+Training Monte Carlo on grid,VS,0.01889023567314849,Heston
+Training Monte Carlo on grid,VV,0.21635378969004607,Heston
+Test Monte Carlo on grid,SS,0.28743072229469546,Heston
+Test Monte Carlo on grid,SV,-0.27851198945790934,Heston
+Test Monte Carlo on grid,VS,0.018612185281038817,Heston
+Test Monte Carlo on grid,VV,0.21706218522129264,Heston
+Guyon stitching / own Markovization,SS,0.29998678431097836,Volterra–Stein–Stein
+Guyon stitching / own Markovization,SV,3.3751213629473753e-16,Volterra–Stein–Stein
+Guyon stitching / own Markovization,VS,4.607859233063394e-18,Volterra–Stein–Stein
+Guyon stitching / own Markovization,VV,0.27870063825638547,Volterra–Stein–Stein
+Level-2 moment only,SS,0.2999867843109788,Volterra–Stein–Stein
+Level-2 moment only,SV,-1.3133049335534164e-14,Volterra–Stein–Stein
+Level-2 moment only,VS,1.330012489031418e-14,Volterra–Stein–Stein
+Level-2 moment only,VV,0.278700638256386,Volterra–Stein–Stein
+Level-2 moment + transfer,SS,0.29998678431097675,Volterra–Stein–Stein
+Level-2 moment + transfer,SV,-3.9947103784576665e-14,Volterra–Stein–Stein
+Level-2 moment + transfer,VS,4.035682378555894e-14,Volterra–Stein–Stein
+Level-2 moment + transfer,VV,0.2787006382563861,Volterra–Stein–Stein
+Previous VIX,SS,0.29998678431097864,Volterra–Stein–Stein
+Previous VIX,SV,3.7741402884872155e-14,Volterra–Stein–Stein
+Previous VIX,VS,-3.7846136814734255e-14,Volterra–Stein–Stein
+Previous VIX,VV,0.2787006382563851,Volterra–Stein–Stein
+Level-2 state,SS,0.299986784310978,Volterra–Stein–Stein
+Level-2 state,SV,-4.764174081281491e-13,Volterra–Stein–Stein
+Level-2 state,VS,4.76651595797406e-13,Volterra–Stein–Stein
+Level-2 state,VV,0.27870063825638614,Volterra–Stein–Stein
+Training Monte Carlo,SS,0.3379499977491545,Volterra–Stein–Stein
+Training Monte Carlo,SV,-0.3718500206861877,Volterra–Stein–Stein
+Training Monte Carlo,VS,-0.0015744675843684065,Volterra–Stein–Stein
+Training Monte Carlo,VV,0.3365578980479072,Volterra–Stein–Stein
+Training Monte Carlo on grid,SS,0.2891261197979504,Volterra–Stein–Stein
+Training Monte Carlo on grid,SV,-0.28557382896661243,Volterra–Stein–Stein
+Training Monte Carlo on grid,VS,0.019066780754356725,Volterra–Stein–Stein
+Training Monte Carlo on grid,VV,0.27870063825642816,Volterra–Stein–Stein
+Test Monte Carlo on grid,SS,0.2877987881833836,Volterra–Stein–Stein
+Test Monte Carlo on grid,SV,-0.2886814499128234,Volterra–Stein–Stein
+Test Monte Carlo on grid,VS,0.016698047813881033,Volterra–Stein–Stein
+Test Monte Carlo on grid,VV,0.28158148228209534,Volterra–Stein–Stein
+Guyon stitching / own Markovization,SS,0.29181686121394573,Rough Bergomi
+Guyon stitching / own Markovization,SV,-0.011761444090715206,Rough Bergomi
+Guyon stitching / own Markovization,VS,5.681071153058274e-17,Rough Bergomi
+Guyon stitching / own Markovization,VV,0.26866297122619043,Rough Bergomi
+Level-2 moment only,SS,0.2918168612139459,Rough Bergomi
+Level-2 moment only,SV,-0.011761444090762425,Rough Bergomi
+Level-2 moment only,VS,4.6814108308184527e-14,Rough Bergomi
+Level-2 moment only,VV,0.2686629712261918,Rough Bergomi
+Level-2 moment + transfer,SS,0.2918168612139446,Rough Bergomi
+Level-2 moment + transfer,SV,-0.011761444090880637,Rough Bergomi
+Level-2 moment + transfer,VS,1.6541590849283578e-13,Rough Bergomi
+Level-2 moment + transfer,VV,0.2686629712261901,Rough Bergomi
+Previous VIX,SS,0.29181686121394584,Rough Bergomi
+Previous VIX,SV,-0.01176144409068213,Rough Bergomi
+Previous VIX,VS,-3.320392954862675e-14,Rough Bergomi
+Previous VIX,VV,0.2686629712261914,Rough Bergomi
+Level-2 state,SS,0.2918168612139461,Rough Bergomi
+Level-2 state,SV,-0.011761444090519211,Rough Bergomi
+Level-2 state,VS,-1.9617328713485453e-13,Rough Bergomi
+Level-2 state,VV,0.26866297122619104,Rough Bergomi
+Training Monte Carlo,SS,0.3250910871793602,Rough Bergomi
+Training Monte Carlo,SV,-0.36048149250813194,Rough Bergomi
+Training Monte Carlo,VS,-0.0017076732218340872,Rough Bergomi
+Training Monte Carlo,VV,0.38227448611394793,Rough Bergomi
+Training Monte Carlo on grid,SS,0.2860773761180044,Rough Bergomi
+Training Monte Carlo on grid,SV,-0.23960025850437872,Rough Bergomi
+Training Monte Carlo on grid,VS,0.010666602376754429,Rough Bergomi
+Training Monte Carlo on grid,VV,0.26866297122617444,Rough Bergomi
+Test Monte Carlo on grid,SS,0.28596797566359394,Rough Bergomi
+Test Monte Carlo on grid,SV,-0.23871420741771715,Rough Bergomi
+Test Monte Carlo on grid,VS,0.011772605968713521,Rough Bergomi
+Test Monte Carlo on grid,VV,0.26817768356875454,Rough Bergomi
