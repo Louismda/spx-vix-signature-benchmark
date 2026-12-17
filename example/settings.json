@@ -3,6 +3,7 @@
   "seed": 94732,
   "bounds": "all",
   "signature_ridge": 0.001,
+  "block_target": "training_pairs",
   "training_paths": 25000,
   "test_paths": 55000,
   "steps_per_day": 1,

@@ -10,7 +10,7 @@ from scipy import sparse
 
 from .bounds import compress
 from .laws import CALIBRATION_TOL, PathFlow, fit_moment, quote_range
-from .market import (QUOTE_STAGE, fit_blocks, make_blocks, make_grid, quotes_from_mc,
+from .market import (QUOTE_STAGE, pair_diagnostics, fit_blocks, make_blocks, make_grid, quotes_from_mc,
                      solve_lp, standard_error)
 from .payoffs import payoffs
 from .priors import PRIOR_LABELS, RIDGE, fit_priors, words
@@ -183,6 +183,7 @@ def run_market(generator, mode, seed, bounds):
     return {name: pd.DataFrame(records).assign(generator=generator.name)
             for name, records in dict(prices=prices, calibration=calibration, checks=checks,
                                       signature_coefficients=coefficients,
+                                      pairs=list(pair_diagnostics(blocks, grid, grid_train, grid_test)),
                                       signatures=signatures, dimensions=dimensions, vanilla=vanilla,
                                       dependence=[dependence], bounds=bounds_table).items()}
 
@@ -192,7 +193,7 @@ def run(mode="quick", bounds="selected", output="results", seed=94732):
     directory = Path(output)
     directory.mkdir(parents=True, exist_ok=True)
     (directory/"settings.json").write_text(json.dumps(dict(
-        mode=mode, seed=seed, bounds=bounds, signature_ridge=RIDGE,
+        mode=mode, seed=seed, bounds=bounds, signature_ridge=RIDGE, block_target="training_pairs",
         training_paths=SETTINGS[mode][0], test_paths=SETTINGS[mode][1],
         steps_per_day=SETTINGS[mode][2], vix_nodes_per_fixing=SETTINGS[mode][3],
     ), indent=2)+"\n", encoding="utf-8")

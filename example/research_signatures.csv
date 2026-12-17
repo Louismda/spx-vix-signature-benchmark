@@ -1,28 +1,28 @@
 model,word,mean,generator
-Guyon stitching / own Markovization,SS,0.3103579342380714,Heston
-Guyon stitching / own Markovization,SV,-4.0265371332309785e-15,Heston
-Guyon stitching / own Markovization,VS,-8.886392056234316e-17,Heston
-Guyon stitching / own Markovization,VV,0.23273540130762768,Heston
-Level-2 moment only,SS,0.31035793423807084,Heston
-Level-2 moment only,SV,-2.815659489417699e-14,Heston
-Level-2 moment only,VS,2.4003585577525577e-14,Heston
-Level-2 moment only,VV,0.2327354013076257,Heston
-Level-2 moment + transfer,SS,0.31035793423807,Heston
-Level-2 moment + transfer,SV,7.411302474502612e-14,Heston
-Level-2 moment + transfer,VS,-7.808754727903211e-14,Heston
-Level-2 moment + transfer,VV,0.2327354013076248,Heston
-Previous VIX,SS,0.31035793423806807,Heston
-Previous VIX,SV,1.512188269568726e-14,Heston
-Previous VIX,VS,-1.9417437492966205e-14,Heston
-Previous VIX,VV,0.23273540130762554,Heston
-Level-2 state,SS,0.3103579342380689,Heston
-Level-2 state,SV,-2.6059213923020075e-13,Heston
-Level-2 state,VS,2.5599436307734147e-13,Heston
-Level-2 state,VV,0.23273540130762543,Heston
-Signature prior,SS,0.3103579342380677,Heston
-Signature prior,SV,-4.665211468003749e-12,Heston
-Signature prior,VS,4.660743687691371e-12,Heston
-Signature prior,VV,0.23273540130762524,Heston
+Guyon stitching / own Markovization,SS,0.31686191693887356,Heston
+Guyon stitching / own Markovization,SV,-0.27058780738984345,Heston
+Guyon stitching / own Markovization,VS,1.3569806959065038e-17,Heston
+Guyon stitching / own Markovization,VV,0.2327354013076253,Heston
+Level-2 moment only,SS,0.3168619169388761,Heston
+Level-2 moment only,SV,-0.27058780738956567,Heston
+Level-2 moment only,VS,-2.7936196512343326e-13,Heston
+Level-2 moment only,VV,0.23273540130762524,Heston
+Level-2 moment + transfer,SS,0.31686191693887433,Heston
+Level-2 moment + transfer,SV,-0.2705878073890475,Heston
+Level-2 moment + transfer,VS,-7.966869585191091e-13,Heston
+Level-2 moment + transfer,VV,0.23273540130762566,Heston
+Previous VIX,SS,0.3168619169388746,Heston
+Previous VIX,SV,-0.27058780738949445,Heston
+Previous VIX,VS,-3.499902948080603e-13,Heston
+Previous VIX,VV,0.23273540130762418,Heston
+Level-2 state,SS,0.31686191693887833,Heston
+Level-2 state,SV,-0.2705878073891254,Heston
+Level-2 state,VS,-7.1886471360586e-13,Heston
+Level-2 state,VV,0.23273540130762535,Heston
+Signature prior,SS,0.31686191693887616,Heston
+Signature prior,SV,-0.27058780738984445,Heston
+Signature prior,VS,-5.941144149183234e-16,Heston
+Signature prior,VV,0.23273540130762474,Heston
 Training Monte Carlo,SS,0.33720391244639975,Heston
 Training Monte Carlo,SV,-0.35846541975664875,Heston
 Training Monte Carlo,VS,0.0008117081513347943,Heston
@@ -35,30 +35,30 @@ Test Monte Carlo on grid,SS,0.2873831653210742,Heston
 Test Monte Carlo on grid,SV,-0.30154518855270707,Heston
 Test Monte Carlo on grid,VS,0.021005221424564135,Heston
 Test Monte Carlo on grid,VV,0.23267236056362053,Heston
-Guyon stitching / own Markovization,SS,0.3048634457799978,Volterra–Stein–Stein
-Guyon stitching / own Markovization,SV,-0.011901836680099235,Volterra–Stein–Stein
-Guyon stitching / own Markovization,VS,1.4629953064976275e-17,Volterra–Stein–Stein
-Guyon stitching / own Markovization,VV,0.2987719935829108,Volterra–Stein–Stein
-Level-2 moment only,SS,0.30486344577999874,Volterra–Stein–Stein
-Level-2 moment only,SV,-0.011901836680117121,Volterra–Stein–Stein
-Level-2 moment only,VS,1.7266678538352398e-14,Volterra–Stein–Stein
-Level-2 moment only,VV,0.29877199358290907,Volterra–Stein–Stein
-Level-2 moment + transfer,SS,0.30486344577999547,Volterra–Stein–Stein
-Level-2 moment + transfer,SV,-0.011901836680246544,Volterra–Stein–Stein
-Level-2 moment + transfer,VS,1.4700025051384014e-13,Volterra–Stein–Stein
-Level-2 moment + transfer,VV,0.2987719935829089,Volterra–Stein–Stein
-Previous VIX,SS,0.3048634457799961,Volterra–Stein–Stein
-Previous VIX,SV,-0.011901836680179106,Volterra–Stein–Stein
-Previous VIX,VS,7.972909713081094e-14,Volterra–Stein–Stein
-Previous VIX,VV,0.298771993582906,Volterra–Stein–Stein
-Level-2 state,SS,0.3048634457799979,Volterra–Stein–Stein
-Level-2 state,SV,-0.01190183667982943,Volterra–Stein–Stein
-Level-2 state,VS,-2.695419435609983e-13,Volterra–Stein–Stein
-Level-2 state,VV,0.2987719935829088,Volterra–Stein–Stein
-Signature prior,SS,0.30486344577999636,Volterra–Stein–Stein
-Signature prior,SV,-0.0119018366819511,Volterra–Stein–Stein
-Signature prior,VS,1.851326980172735e-12,Volterra–Stein–Stein
-Signature prior,VV,0.298771993582911,Volterra–Stein–Stein
+Guyon stitching / own Markovization,SS,0.3054388908050292,Volterra–Stein–Stein
+Guyon stitching / own Markovization,SV,-0.27999834936533535,Volterra–Stein–Stein
+Guyon stitching / own Markovization,VS,3.987569064855189e-17,Volterra–Stein–Stein
+Guyon stitching / own Markovization,VV,0.29877199358290957,Volterra–Stein–Stein
+Level-2 moment only,SS,0.3054388908050294,Volterra–Stein–Stein
+Level-2 moment only,SV,-0.2799983493650686,Volterra–Stein–Stein
+Level-2 moment only,VS,-2.6732849527444174e-13,Volterra–Stein–Stein
+Level-2 moment only,VV,0.29877199358291023,Volterra–Stein–Stein
+Level-2 moment + transfer,SS,0.3054388908050306,Volterra–Stein–Stein
+Level-2 moment + transfer,SV,-0.27999834936412893,Volterra–Stein–Stein
+Level-2 moment + transfer,VS,-1.2069739918906956e-12,Volterra–Stein–Stein
+Level-2 moment + transfer,VV,0.29877199358291145,Volterra–Stein–Stein
+Previous VIX,SS,0.30543889080503084,Volterra–Stein–Stein
+Previous VIX,SV,-0.2799983493649738,Volterra–Stein–Stein
+Previous VIX,VS,-3.601974234041999e-13,Volterra–Stein–Stein
+Previous VIX,VV,0.2987719935829081,Volterra–Stein–Stein
+Level-2 state,SS,0.3054388908050306,Volterra–Stein–Stein
+Level-2 state,SV,-0.2799983493646325,Volterra–Stein–Stein
+Level-2 state,VS,-7.039892416354354e-13,Volterra–Stein–Stein
+Level-2 state,VV,0.2987719935829095,Volterra–Stein–Stein
+Signature prior,SS,0.30543889080503234,Volterra–Stein–Stein
+Signature prior,SV,-0.27999834936594037,Volterra–Stein–Stein
+Signature prior,VS,6.023926169896384e-13,Volterra–Stein–Stein
+Signature prior,VV,0.2987719935829097,Volterra–Stein–Stein
 Training Monte Carlo,SS,0.33305829404261755,Volterra–Stein–Stein
 Training Monte Carlo,SV,-0.3685035309291571,Volterra–Stein–Stein
 Training Monte Carlo,VS,0.00035601137484446676,Volterra–Stein–Stein
@@ -71,30 +71,30 @@ Test Monte Carlo on grid,SS,0.28568423533091625,Volterra–Stein–Stein
 Test Monte Carlo on grid,SV,-0.3092808972239208,Volterra–Stein–Stein
 Test Monte Carlo on grid,VS,0.02104194462342234,Volterra–Stein–Stein
 Test Monte Carlo on grid,VV,0.2981047668743992,Volterra–Stein–Stein
-Guyon stitching / own Markovization,SS,0.2955777121806687,Rough Bergomi
-Guyon stitching / own Markovization,SV,-0.010131217368723069,Rough Bergomi
-Guyon stitching / own Markovization,VS,-5.96211403797929e-17,Rough Bergomi
-Guyon stitching / own Markovization,VV,0.29628717007061345,Rough Bergomi
-Level-2 moment only,SS,0.2955777121806687,Rough Bergomi
-Level-2 moment only,SV,-0.010131217368617707,Rough Bergomi
-Level-2 moment only,VS,-1.0531250651639186e-13,Rough Bergomi
-Level-2 moment only,VV,0.29628717007061567,Rough Bergomi
-Level-2 moment + transfer,SS,0.2955777121806698,Rough Bergomi
-Level-2 moment + transfer,SV,-0.010131217368869787,Rough Bergomi
-Level-2 moment + transfer,VS,1.4681079613683542e-13,Rough Bergomi
-Level-2 moment + transfer,VV,0.2962871700706149,Rough Bergomi
-Previous VIX,SS,0.2955777121806676,Rough Bergomi
-Previous VIX,SV,-0.01013121736862357,Rough Bergomi
-Previous VIX,VS,-9.952846220321059e-14,Rough Bergomi
-Previous VIX,VV,0.29628717007061384,Rough Bergomi
-Level-2 state,SS,0.29557771218066786,Rough Bergomi
-Level-2 state,SV,-0.010131217367966457,Rough Bergomi
-Level-2 state,VS,-7.564334359601215e-13,Rough Bergomi
-Level-2 state,VV,0.29628717007061467,Rough Bergomi
-Signature prior,SS,0.2955777121806665,Rough Bergomi
-Signature prior,SV,-0.010131217369513152,Rough Bergomi
-Signature prior,VS,7.90328555299257e-13,Rough Bergomi
-Signature prior,VV,0.2962871700706161,Rough Bergomi
+Guyon stitching / own Markovization,SS,0.29616312507155923,Rough Bergomi
+Guyon stitching / own Markovization,SV,-0.2641751636261964,Rough Bergomi
+Guyon stitching / own Markovization,VS,-9.883265131857902e-17,Rough Bergomi
+Guyon stitching / own Markovization,VV,0.2962871700706148,Rough Bergomi
+Level-2 moment only,SS,0.2961631250715604,Rough Bergomi
+Level-2 moment only,SV,-0.2641751636258769,Rough Bergomi
+Level-2 moment only,VS,-3.1926801561657156e-13,Rough Bergomi
+Level-2 moment only,VV,0.2962871700706122,Rough Bergomi
+Level-2 moment + transfer,SS,0.2961631250715588,Rough Bergomi
+Level-2 moment + transfer,SV,-0.26417516362523896,Rough Bergomi
+Level-2 moment + transfer,VS,-9.602365933370893e-13,Rough Bergomi
+Level-2 moment + transfer,VV,0.2962871700706137,Rough Bergomi
+Previous VIX,SS,0.2961631250715582,Rough Bergomi
+Previous VIX,SV,-0.2641751636256864,Rough Bergomi
+Previous VIX,VS,-5.116054572985775e-13,Rough Bergomi
+Previous VIX,VV,0.29628717007061467,Rough Bergomi
+Level-2 state,SS,0.29616312507155995,Rough Bergomi
+Level-2 state,SV,-0.26417516362505233,Rough Bergomi
+Level-2 state,VS,-1.1455996809278841e-12,Rough Bergomi
+Level-2 state,VV,0.2962871700706137,Rough Bergomi
+Signature prior,SS,0.29616312507155956,Rough Bergomi
+Signature prior,SV,-0.2641751636278692,Rough Bergomi
+Signature prior,VS,1.6700647890435447e-12,Rough Bergomi
+Signature prior,VV,0.29628717007061317,Rough Bergomi
 Training Monte Carlo,SS,0.32651296853191364,Rough Bergomi
 Training Monte Carlo,SV,-0.36009831038987244,Rough Bergomi
 Training Monte Carlo,VS,-0.0007641288693759176,Rough Bergomi

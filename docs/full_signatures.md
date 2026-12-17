@@ -20,6 +20,6 @@ Within each current SPX node, Sinkhorn projects the prior onto the incoming hist
 
 ## Reading the comparison
 
-The Signature prior uses joint simulated training observations at **every** fixing. In particular, it sees training pairs from the VIX calendar window. The independent test paths never enter the fit. This measures generalization to fresh paths from the same generator. The moment-transfer method has a harder forecasting task because it only receives a dependence quote from an earlier window. The Signature prior does not impose an exact 2–3 moment or alter the robust bounds.
+The Signature prior uses joint simulated training observations at **every** fixing. In particular, it sees training pairs from the VIX calendar window. The independent test paths never enter the fit. This measures generalization to fresh paths from the same generator. All methods share training pair targets for the monthly blocks. Transfer fits its VIX multiplier using only the 2–3 quote. The Signature prior does not impose an exact 2–3 moment or alter the robust bounds.
 
 Run `python -m benchmark --mode quick --bounds selected --output results`. Inspect `signature_coefficients.csv` for word coefficients, `checks.csv` for block residuals and the implied 2–3 moment, and `price_errors.csv` for raw and gridded Monte Carlo comparisons. The global tensor diagnostic still refers to the original two-channel level-two tensor.

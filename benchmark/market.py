@@ -137,7 +137,7 @@ def solve_lp(cost, eq, target, method="highs", **kwargs):
 
 def fit_blocks(train, grid, quotes, dependence_target):
     """Minimise weighted absolute vanilla price errors with exact block identities."""
-    rows, layouts, vix_masses, offset = Equalities(), [], [], 0
+    rows, layouts, offset = Equalities(), [], 0
     for j, vix in enumerate(grid.vix):
         x, y = grid.spot[j:j+2]
         ix, iv, iy = block_edges(x, vix, y)
@@ -151,7 +151,6 @@ def fit_blocks(train, grid, quotes, dependence_target):
         bins = np.searchsorted(grid.vix_cuts[j], train.v[:, j], side="right")
         vix_mass = np.bincount(bins, minlength=len(vix))/len(bins)
         rows.add(iv, ids, 1., vix_mass)
-        vix_masses.append(vix_mass)
         if j == 0:
             rows.add(0, ids, x[ix], 1.)
         else:
@@ -199,7 +198,7 @@ def fit_blocks(train, grid, quotes, dependence_target):
         vanilla.add(0, ids, cashflow(nodes, quote.strike, quote.kind)*quote.weight,
                     quote.target*quote.weight)
     quote_matrix, quoted = vanilla.matrix(offset)
-    p = select_block_mass(eq, target, quote_matrix, quoted, layouts, grid, vix_masses)
+    p = select_block_mass(eq, target, quote_matrix, quoted, layouts, grid, grid.map(train))
     blocks = []
     for j, (ix, iv, iy, ids) in enumerate(layouts):
         shape = (len(grid.spot[j]), len(grid.vix[j]), len(grid.spot[j+1]))
@@ -221,8 +220,33 @@ def fit_blocks(train, grid, quotes, dependence_target):
     return tuple(blocks), quotes.assign(fitted=prices, error=prices-quotes.target)
 
 
-def select_block_mass(eq, target, quotes, quoted, layouts, grid, vix_masses):
-    """Choose a weakly coupled vanilla fit using only the fitted one-date marginals."""
+def empirical_pair(mapped, grid, fixing, date):
+    """Joint frequencies of S_date and V_fixing after mapping to the same grid."""
+    x, v = grid.spot[date], grid.vix[fixing]
+    i = np.searchsorted(x, mapped.x[:, date])
+    k = np.searchsorted(v, mapped.v[:, fixing])
+    counts = np.bincount(i*len(v)+k, minlength=len(x)*len(v))
+    return counts.reshape(len(x), len(v))/len(i)
+
+
+def pair_diagnostics(blocks, grid, train, test):
+    """Compare fitted leverage with training and independent test frequencies."""
+    def corr(pair, x, v):
+        dx, dv = x-x@pair.sum(axis=1), v-v@pair.sum(axis=0)
+        return (dx @ pair @ dv)/np.sqrt((dx**2 @ pair.sum(axis=1))*(dv**2 @ pair.sum(axis=0)))
+
+    for j, block in enumerate(blocks):
+        for date, pair in ((j, block.sum(axis=2)), (j+1, block.sum(axis=0).T)):
+            x, v = grid.spot[date], grid.vix[j]
+            ref = empirical_pair(train, grid, j, date)
+            held = empirical_pair(test, grid, j, date)
+            yield dict(vix_fixing=j+1, spot_date=date+1, fitted_corr=corr(pair, x, v),
+                       train_corr=corr(ref, x, v), test_corr=corr(held, x, v),
+                       train_l1=np.abs(pair-ref).sum(), test_l1=np.abs(pair-held).sum())
+
+
+def select_block_mass(eq, target, quotes, quoted, layouts, grid, grid_train):
+    """Prefer the observed training pair laws within the vanilla error budget."""
     def absolute_error(matrix):
         return sparse.vstack((matrix, -matrix), format="csr")
 
@@ -235,19 +259,21 @@ def select_block_mass(eq, target, quotes, quoted, layouts, grid, vix_masses):
     first = solve_lp(np.r_[np.zeros(n), np.ones(m)], eq_with_slack, target,
                      A_ub=quote_inequalities, b_ub=quote_rhs)
 
-    # In each block, prefer weak dependence between VIX and each SPX endpoint.
-    # The target product of marginals is linear because the VIX masses are fixed.
+    # Match both SPX/VIX pair laws softly. The gridded training law itself
+    # generally violates the conditional martingale and log-contract identities.
     residuals = Equalities()
-    for j, ((ix, iv, iy, ids), vix_mass) in enumerate(zip(layouts, vix_masses, strict=True)):
-        for spots, size in ((ix, len(grid.spot[j])), (iy, len(grid.spot[j+1]))):
-            k = len(vix_mass)
-            dependence_ids = spots[:, None]*k+np.arange(k)
-            groups = np.r_[spots*k+iv, dependence_ids.ravel()]
-            columns = np.r_[ids, np.repeat(ids, k)]
-            values = np.r_[np.ones(len(ids)), np.tile(-vix_mass, len(ids))]
-            residuals.add(groups, columns, values, np.zeros(size*k))
-    penalty, zero = residuals.matrix(n)
-    r = len(zero)
+    for j, (ix, iv, iy, ids) in enumerate(layouts):
+        for date, spots in ((j, ix), (j+1, iy)):
+            pair = empirical_pair(grid_train, grid, j, date)
+            residuals.add(spots*pair.shape[1]+iv, ids, 1., pair.ravel())
+            if date == j:
+                # A mass error alone ignores how far probability moves on the SPX grid.
+                # Preserve the standardized first SPX moment in each VIX bin too.
+                sx = grid_train.x[:, j]
+                z = (grid.spot[j]-sx.mean())/max(sx.std(), 1e-12)
+                residuals.add(iv, ids, z[ix], z @ pair)
+    penalty, observed = residuals.matrix(n)
+    r = len(observed)
     budget = sparse.csr_matrix((np.ones(m), (np.zeros(m), n+np.arange(m))), shape=(1, n+m))
     quote_rows = sparse.vstack((quote_inequalities, budget), format="csr")
     penalty_slack = -sparse.eye(r, format="csr")
@@ -256,7 +282,7 @@ def select_block_mass(eq, target, quotes, quoted, layouts, grid, vix_masses):
     inequalities = sparse.vstack((sparse.hstack((quote_rows, sparse.csr_matrix((2*m+1, r)))),
                                    penalty_rows), format="csr")
     extended = sparse.hstack((eq_with_slack, sparse.csr_matrix((len(target), r))), format="csr")
-    rhs = np.r_[quote_rhs, first.fun+m*VANILLA_SLACK, zero, zero]
+    rhs = np.r_[quote_rhs, first.fun+m*VANILLA_SLACK, observed, -observed]
     fit = solve_lp(np.r_[np.zeros(n+m), np.ones(r)], extended, target, A_ub=inequalities, b_ub=rhs)
     if np.max(inequalities@fit.x-rhs) > TOLERANCE:
         raise RuntimeError("The LP solution violates a quote or regularization inequality.")

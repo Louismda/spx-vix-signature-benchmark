@@ -1,14 +1,14 @@
 # SPX–VIX calibration with path signatures
 
-[LaTeX source](docs/mathematics.tex) · [Notebook](Benchmark.ipynb) · [Results and bounds](docs/results.md)
+[Methods](docs/methods.md) · [Notebook](Benchmark.ipynb) · [Results and bounds](docs/results.md)
 
 How much can monthly SPX–VIX blocks tell us about a payoff spanning several months? This benchmark compares six ways to connect the same four blocks. Heston, Volterra–Stein–Stein and rough Bergomi generate independent training and test samples.
 
-**The payoff matters.** In the research run, adding a squared VIX spread quote from the calendar's own window to the earlier quote reduces the zero-strike calendar interval by 74–78% relative to the original blocks. The same two quotes reduce interval widths by at most 1.11% at the two representative Asian barriers.
+**Monthly SPX–VIX dependence.** All methods use the same synthetic training pair distributions to select monthly blocks. This requires information beyond vanilla prices. For the Heston minimum-trigger Asian put at 0.90 in research mode, the Signature prior gives 175.03 bp against 194.28 bp on the test grid. The fixed-block interval is [90.63, 235.03] bp. [Inspect the fitted correlations](example/research_pairs.csv).
 
 ![Research calendar prices, Signature prior and bounds](example/research_vix_calendar_3_4.png)
 
-The first row compares stitching, moment projection and transfer, previous VIX and signed area. The second row shows the **Signature prior** in blue diamonds. It uses linear regression on the order-3 signature and observes joint training histories including the 3–4 transition. Transfer uses only a 2–3 dependence quote. The third row gives the feasible price intervals for each set of exact constraints. All intervals condition on the selected blocks and next-SPX kernels.
+The first row compares stitching, moment projection and transfer, previous VIX and signed area. The second row shows the **Signature prior** in blue diamonds. It uses linear regression on the order-3 signature and observes joint training histories including the 3–4 transition. Transfer fits its multiplier to the 2–3 spread quote. The third row gives the feasible price intervals for each set of exact constraints. All intervals condition on the selected blocks and next-SPX kernels.
 
 [Maximum-trigger Asian put](example/research_asian_put_vix_maximum.png) · [Minimum-trigger Asian put](example/research_asian_put_vix_minimum.png) · [Research bounds](example/research_bounds.csv) · [All outputs](example/)
 
