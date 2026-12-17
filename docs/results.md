@@ -1,88 +1,60 @@
-# Results
+# Pricing and bounds
 
-The benchmark holds the calibrated monthly SPX–VIX blocks and conditional SPX kernels fixed. Exotic prices are compared with independent Monte Carlo from three synthetic markets. **The main finding is payoff-specific.** Transferring dependence fitted on VIX fixings 2–3 improves the next VIX calendar substantially. For the Asian puts, the same transfer makes the maximum-trigger put less accurate and makes the minimum-trigger put more accurate, with substantial errors remaining.
+All tables use seed 94732. The reported errors are mean absolute errors across the six strikes or five barriers relative to independent raw Monte Carlo. The CSVs also report errors against the same test observations mapped to the training grid. The two runs change sample sizes, time mesh and grid together.
 
-## Held-out VIX calendar
+## VIX calendar 3–4
 
-The calendar pays $\max(V_4-V_3-K,0)$, where the fixings and strike are expressed in VIX points. The **moment-only** method matches the squared VIX 2–3 spread and keeps the stitched transition at 3–4. Since the distribution of VIX fixing 3 and SPX at the fourth fixing is fixed by the third block, this leaves the joint distribution of VIX fixings 3 and 4 unchanged under moment-only. Its calendar curve therefore overlaps stitching. **Moment + transfer** reuses the fitted 2–3 multiplier at the next seam and changes that joint distribution. Only the 2–3 dependence quote enters this forecast.
+![Research calendar](../example/research_vix_calendar_3_4.png)
 
-![Held-out VIX 3–4 calendar prices across six strikes under Heston, Volterra–Stein–Stein and rough Bergomi](../example/vix_calendar_3_4.png)
+Research errors in VIX points are shown below. Stitching and moment-only agree because the last VIX transition and the joint law of VIX 3 and SPX 4 are unchanged. Transfer carries the multiplier from 2–3 to 3–4. The learned priors observe the 3–4 transition in the training sample, so the two experiments use different information.
 
-The figure uses the quick run. **Monte Carlo** shows the direct simulated prices. **Monte Carlo on grid** uses the same simulated paths mapped to the calibration grid, so the gap between the two curves measures the effect of this mapping. The table gives mean absolute pricing errors across the six strikes against raw Monte Carlo, in VIX points.
+| Generator | Stitching | Transfer | Area | Linear 2 | Linear 3 | Linear 4 | Softmax 4 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Heston | 1.696 | 0.082 | 1.009 | 0.115 | 0.107 | 0.105 | 0.140 |
+| Volterra–Stein–Stein | 1.937 | 0.151 | 1.031 | 0.331 | 0.317 | 0.320 | 0.407 |
+| Rough Bergomi | 1.716 | 0.410 | 0.890 | 0.350 | 0.359 | 0.362 | 0.483 |
 
-| Reference model | Quick stitching | Quick moment + transfer | Research stitching | Research moment + transfer |
-| --- | ---: | ---: | ---: | ---: |
-| Heston | 1.579 | 0.135 | 1.696 | 0.082 |
-| Volterra–Stein–Stein | 1.745 | 0.171 | 1.937 | 0.151 |
-| Rough Bergomi | 1.437 | 0.117 | 1.716 | 0.410 |
+Higher orders improve the Heston fit slightly. Order 3 has the lowest linear-prior error for Volterra–Stein–Stein, and order 2 for rough Bergomi. The change from the original area baseline also changes the interpolation, channels, estimation and available training information. It cannot be attributed to tensor order alone.
 
-The transfer improves the calendar in all three markets in both settings. The rough Bergomi error increases from 0.117 to 0.410 as the numerical settings change, so the size of the gain is sensitive to the setup. The two runs use the same seed with different sample sizes, time meshes and VIX grids. [Quick price errors](../example/price_errors.csv) · [Research price errors](../example/research_price_errors.csv)
+### Zero-strike calendar intervals
 
-## SPX Asian puts with VIX triggers
+The 2–3 quote alone leaves every calendar interval unchanged. The last column measures the reduction in width after imposing both quotes relative to fixed blocks alone. This diagnostic uses extra information specific to the priced window.
 
-Both contracts use the same at-the-money put on the arithmetic average of the four SPX fixings. The **maximum trigger** requires at least one of the four VIX fixings to reach the barrier. The **minimum trigger** requires all four fixings to reach it. The horizontal axis divides the barrier by the average VIX forward.
+| Run | Generator | Blocks or blocks + 2–3 | Both moments | Reduction |
+|---|---|---:|---:|---:|
+| Quick | Heston | [0.640, 5.073] | [0.933, 1.760] | 81.3% |
+| Quick | Volterra–Stein–Stein | [0.574, 5.763] | [1.157, 2.254] | 78.8% |
+| Quick | Rough Bergomi | [0.875, 5.482] | [1.268, 2.378] | 75.9% |
+| Research | Heston | [0.483, 5.440] | [0.808, 1.997] | 76.0% |
+| Research | Volterra–Stein–Stein | [0.930, 6.164] | [0.993, 2.347] | 74.1% |
+| Research | Rough Bergomi | [1.337, 5.779] | [1.351, 2.340] | 77.8% |
 
-### Maximum trigger
+## SPX Asian puts
 
-![SPX Asian put prices across VIX maximum barriers for the three synthetic reference markets](../example/asian_put_vix_maximum.png)
+The maximum trigger needs one VIX observation above or at the barrier. The minimum trigger requires all four. In the research run stitching has the smallest maximum-trigger error in all three markets. All four learned priors improve on stitching for the minimum trigger, but errors remain large. At barriers 1.20 for the maximum and 0.90 for the minimum, additional moments reduce interval widths by at most 1.11% in either run.
 
-### Minimum trigger
+![Maximum trigger, research](../example/research_asian_put_vix_maximum.png)
 
-![SPX Asian put prices across VIX minimum barriers for the three synthetic reference markets](../example/asian_put_vix_minimum.png)
+![Minimum trigger, research](../example/research_asian_put_vix_minimum.png)
 
-The figures use the quick run. The two tables below report mean absolute errors across the five displayed barriers and actual prices at two representative barriers. All figures in these tables are basis points of SPX notional.
+The bottom panels compare the same three sets of admissible laws at every level. The original simulation need not share the LP-selected blocks or conditional SPX kernels. Even gridded Monte Carlo can fall outside those bounds. A learned prior is required to preserve the blocks, while the moment-only and transfer forecasts must also match the 2–3 quote.
 
-| Trigger | Reference model | Quick stitching MAE | Quick moment + transfer MAE | Research stitching MAE | Research moment + transfer MAE |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Maximum | Heston | 32.88 | 72.88 | 44.95 | 104.98 |
-| Maximum | Volterra–Stein–Stein | 36.66 | 84.16 | 32.40 | 74.06 |
-| Maximum | Rough Bergomi | 21.99 | 67.32 | 20.07 | 49.01 |
-| Minimum | Heston | 167.23 | 122.20 | 161.67 | 118.35 |
-| Minimum | Volterra–Stein–Stein | 164.48 | 123.49 | 154.53 | 113.58 |
-| Minimum | Rough Bergomi | 132.77 | 106.41 | 113.41 | 90.30 |
+## Data
 
-| Trigger and barrier ratio | Reference model | Stitching | Level-2 state | Moment + transfer | Raw MC | Gridded MC |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Maximum, 1.20 | Heston | 251.68 | 232.34 | 193.28 | 263.19 | 266.45 |
-| Maximum, 1.20 | Volterra–Stein–Stein | 229.33 | 202.63 | 176.36 | 273.03 | 263.34 |
-| Maximum, 1.20 | Rough Bergomi | 229.84 | 203.58 | 183.70 | 250.30 | 250.79 |
-| Minimum, 0.90 | Heston | 65.71 | 82.29 | 122.89 | 223.73 | 228.56 |
-| Minimum, 0.90 | Volterra–Stein–Stein | 58.18 | 79.73 | 107.59 | 207.61 | 218.44 |
-| Minimum, 0.90 | Rough Bergomi | 30.09 | 42.45 | 57.99 | 170.98 | 147.33 |
-
-The maximum-trigger put becomes less accurate after transfer in every market in both numerical settings. The minimum-trigger put improves in every market, yet the quick-run mean absolute errors still range from 106 to 123 bp. The same direction of change appears against the gridded reference. At the representative minimum barrier, **even the gridded Monte Carlo prices lie above the upper bounds with fixed blocks and SPX kernels**. Changing VIX dependence alone cannot recover those prices within this particular feasible set. The price gap can reflect differences in the monthly blocks, the conditional SPX kernels, or both. [Prices at every barrier](../example/prices.csv) · [Quick errors against both references](../example/price_errors.csv) · [Research errors against both references](../example/research_price_errors.csv)
-
-### What changes the Asian price at fixed blocks?
-
-Markovizing the signature-state law means keeping its exact monthly blocks and reconnecting them through current SPX alone. Its own Markovization is thus the common stitched law. Each Asian price is the trigger probability times the expected put payoff conditional on triggering. The trigger and conditional payoff contributions below add to the change from stitching to the level-two state. The final column compares the level-two state directly with the previous-VIX-only state, isolating the incremental effect of signed area under the chosen prior.
-
-| Trigger and barrier ratio | Reference model | Trigger probability, stitching → state | Trigger effect (bp) | Conditional payoff effect (bp) | Total state effect (bp) | Beyond previous VIX (bp) |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Maximum, 1.20 | Heston | 80.3% → 73.8% | −20.34 | +1.00 | −19.34 | −3.16 |
-| Maximum, 1.20 | Volterra–Stein–Stein | 80.3% → 71.3% | −25.48 | −1.22 | −26.70 | −5.65 |
-| Maximum, 1.20 | Rough Bergomi | 80.4% → 71.1% | −26.74 | +0.48 | −26.26 | −6.44 |
-| Minimum, 0.90 | Heston | 19.8% → 25.4% | +18.63 | −2.05 | +16.58 | +0.02 |
-| Minimum, 0.90 | Volterra–Stein–Stein | 19.8% → 27.6% | +22.77 | −1.21 | +21.55 | +1.41 |
-| Minimum, 0.90 | Rough Bergomi | 9.6% → 14.6% | +14.87 | −2.50 | +12.37 | +0.48 |
-
-Trigger frequency explains most of the price change. For example, in Heston the maximum-trigger put falls by 19.34 bp even though the conditional payoff increases. The minimum-trigger put rises by 16.58 bp even though the conditional payoff falls. The area adds a smaller effect beyond the previous VIX at these barriers. [Full trigger and conditional payoff decomposition](../example/asian_memory.csv)
-
-## How much information does a signature constraint add?
-
-| Reference model | Fixed blocks | Plus VIX 2–3 moment | Plus both adjacent moments |
-| --- | ---: | ---: | ---: |
-| Heston | 7,750 | 7,749 | 7,748 |
-| Volterra–Stein–Stein | 5,792 | 5,791 | 5,790 |
-| Rough Bergomi | 5,283 | 5,282 | 5,281 |
-
-These are affine dimensions, or the numbers of independent directions in which the joint path probabilities can vary. Each targeted moment removes one direction. Each displayed set still contains uncountably many laws. The expected global level-two tensor is already fixed by the blocks. Imposing the exact training-grid global tensor makes the set empty in this experiment because the hard target disagrees with that fixed value.
-
-Losing one dimension need not narrow the price interval of a particular payoff. The 2–3 moment leaves the calendar bounds unchanged at every tested strike. In a separate diagnostic, supplying the **3–4 squared-spread moment to the bound solver** narrows the strike-zero calendar intervals below. The third column imposes both spread moments. All three interval comparisons use the same blocks and SPX kernels.
-
-| Reference model | Fixed-block interval (VIX points) | Both moments (VIX points) | Width reduction |
-| --- | ---: | ---: | ---: |
-| Heston | [0.640, 5.073] | [0.933, 1.760] | 81.3% |
-| Volterra–Stein–Stein | [0.574, 5.763] | [1.157, 2.254] | 78.8% |
-| Rough Bergomi | [0.875, 5.482] | [1.268, 2.378] | 75.9% |
-
-The same two moments narrow the Asian-put intervals by less than 1% at the representative barriers. The calendar diagnostic measures the information supplied by a quote from the payoff’s own VIX window. The forecasting experiment measures how far a quote from an earlier window can travel. [Admissible-set dimensions](../example/dimensions.csv) · [Numerical bounds](../example/bounds.csv) · [Methods](methods.md)
+| Output | Quick | Research |
+|---|---|---|
+| prices | [csv](../example/prices.csv) | [csv](../example/research_prices.csv) |
+| price errors | [csv](../example/price_errors.csv) | [csv](../example/research_price_errors.csv) |
+| bounds | [csv](../example/bounds.csv) | [csv](../example/research_bounds.csv) |
+| checks | [csv](../example/checks.csv) | [csv](../example/research_checks.csv) |
+| dimensions | [csv](../example/dimensions.csv) | [csv](../example/research_dimensions.csv) |
+| dependence | [csv](../example/dependence.csv) | [csv](../example/research_dependence.csv) |
+| signature coefficients | [csv](../example/signature_coefficients.csv) | [csv](../example/research_signature_coefficients.csv) |
+| asian memory | [csv](../example/asian_memory.csv) | [csv](../example/research_asian_memory.csv) |
+| signatures | [csv](../example/signatures.csv) | [csv](../example/research_signatures.csv) |
+| vanilla | [csv](../example/vanilla.csv) | [csv](../example/research_vanilla.csv) |
+| calibration | [csv](../example/calibration.csv) | [csv](../example/research_calibration.csv) |
+| settings | [json](../example/settings.json) | [json](../example/research_settings.json) |
+| vix calendar 3 4 | [png](../example/vix_calendar_3_4.png) | [png](../example/research_vix_calendar_3_4.png) |
+| asian put vix maximum | [png](../example/asian_put_vix_maximum.png) | [png](../example/research_asian_put_vix_maximum.png) |
+| asian put vix minimum | [png](../example/asian_put_vix_minimum.png) | [png](../example/research_asian_put_vix_minimum.png) |

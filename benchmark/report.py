@@ -8,6 +8,7 @@ import pandas as pd
 
 from .experiment import LABELS
 from .payoffs import CONTRACTS
+from .priors import PRIOR_LABELS
 
 STITCH = LABELS["stitching"]
 MOMENT = LABELS["signature_moment"]
@@ -24,6 +25,10 @@ STYLES = {
     MOMENT_ONLY: ("#78A19A", "v", "-."),
     LAG: ("#AE7828", "d", ":"),
     STATE: ("#9C4636", "s", "-"),
+    LABELS["linear_2"]: ("#7253A3", "^", ":"),
+    LABELS["linear_3"]: ("#C55391", "v", "--"),
+    LABELS["linear_4"]: ("#184A83", "x", "-"),
+    LABELS["softmax_4"]: ("#168257", "+", "-."),
 }
 FILENAMES = ("vix_calendar_3_4", "asian_put_vix_maximum", "asian_put_vix_minimum")
 
@@ -34,7 +39,7 @@ def error_summary(prices):
     table = prices.pivot(index=index, columns="model", values="price")
     outputs = []
     for reference in (RAW_MC, GRID_MC):
-        error = table.reindex(columns=list(LABELS.values())).sub(table[reference], axis=0).abs()
+        error = table.reindex(columns=[v for v in LABELS.values() if v in table]).sub(table[reference], axis=0).abs()
         summary = error.groupby(["generator", "product"], sort=False).mean().reset_index()
         outputs.append(summary.assign(reference=reference))
     return pd.concat(outputs, ignore_index=True)
@@ -59,31 +64,62 @@ def memory_summary(prices):
     }).reset_index()
 
 
-def figures(prices, output):
-    """Save one PNG for each product, comparing all three reference markets."""
+def figures(prices, output, bounds=None):
+    """Separate baseline and learned priors. Show nested LP intervals at each level."""
     directory = Path(output)
     directory.mkdir(parents=True, exist_ok=True)
+    with_bounds = bounds is not None and not bounds.empty
+    panels = [
+        ("Monthly blocks and dependence quotes", [RAW_MC, GRID_MC, STITCH, MOMENT_ONLY, MOMENT, LAG, STATE]),
+        ("Priors fitted to training paths", [RAW_MC, GRID_MC, STATE, *PRIOR_LABELS.values()]),
+    ]
+    short = {STITCH: "Stitching", MOMENT_ONLY: "Moment only", MOMENT: "Transfer",
+             LAG: "Previous VIX", STATE: "Signed area", RAW_MC: "MC", GRID_MC: "Gridded MC"}
     for (product, (xlabel, ylabel)), filename in zip(CONTRACTS.items(), FILENAMES, strict=True):
         subset = prices[prices["product"] == product]
         generators = subset["generator"].unique()
-        figure = Figure(figsize=(12, 4.1), layout="constrained")
-        axes = figure.subplots(1, len(generators), sharey=True, squeeze=False)
-        figure.suptitle(product, fontsize=15, fontweight="bold")
-        for ax, generator in zip(axes[0], generators, strict=True):
-            for model, (color, marker, linestyle) in STYLES.items():
-                rows = subset[(subset["generator"] == generator) & (subset["model"] == model)]
-                if rows.empty:
-                    continue
-                rows = rows.sort_values("level")
-                ax.plot(rows["level"], rows["price"], label=model, color=color,
-                        marker=marker, linestyle=linestyle, markersize=4, linewidth=1.5)
-            ax.set(title=generator, xlabel=xlabel)
-            ax.spines[["top", "right"]].set_visible(False)
-            ax.grid(axis="y", alpha=.2)
-        axes[0, 0].set_ylabel(ylabel)
-        handles, labels = axes[0, 0].get_legend_handles_labels()
-        figure.legend(handles, labels, loc="outside lower center", ncols=3, frameon=False, fontsize=8)
-        figure.savefig(directory/f"{filename}.png", dpi=210)
+        figure = Figure(figsize=(13, 10.6 if with_bounds else 7.4))
+        axes = figure.subplots(2+int(with_bounds), len(generators), sharey="row", squeeze=False)
+        figure.subplots_adjust(left=.075, right=.985, bottom=.075, top=.88, hspace=.82, wspace=.12)
+        figure.text(.025, .964, product, fontsize=18, color="#152e48", weight="bold")
+        for i, axrow in enumerate(axes):
+            top = axrow[0].get_position().y1
+            title = panels[i][0] if i < 2 else "Fixed-block price bounds"
+            figure.text(.025, top+.049, title, fontsize=11, weight="bold", color="#174260")
+            axrow[0].set_ylabel(ylabel, fontsize=10)
+            for ax, generator in zip(axrow, generators, strict=True):
+                data = subset[subset.generator == generator]
+                ticks = np.sort(data.level.unique())
+                if i == 2:
+                    b = bounds[(bounds.generator == generator) & (bounds["product"] == product)]
+                    for offset, prefix, color, label in [
+                        (-1, "", "#93a5b6", "Blocks"),
+                        (0, "moment_", "#3f66ae", "Blocks + 2–3"),
+                        (1, "diagnostic_", "#008569", "Blocks + 2–3 + 3–4")]:
+                        x = b.level + offset*.15*(ticks[1]-ticks[0])
+                        ax.vlines(x, b[prefix+"lower"], b[prefix+"upper"],
+                                  lw=4, color=color, label=label)
+                    models = [RAW_MC, GRID_MC]
+                else:
+                    models = panels[i][1]
+                for model in models:
+                    rows = data[data.model == model].sort_values("level")
+                    if rows.empty:
+                        continue
+                    color, marker, linestyle = STYLES[model]
+                    ax.plot(rows.level, rows.price, label=short.get(model, model), color=color,
+                            marker=marker, linestyle=linestyle, markersize=4, linewidth=1.6)
+                ax.set(title=generator, xticks=ticks, xlabel=xlabel)
+                ax.set_autoscaley_on(True)
+                ax.spines[["top", "right"]].set_visible(False)
+                ax.grid(axis="y", alpha=.2)
+                ax.tick_params(labelsize=9)
+            axrow[0].autoscale_view()
+            axrow[0].set_ylim(bottom=0)
+            handles, labels = axrow[0].get_legend_handles_labels()
+            figure.legend(handles, labels, loc="center right", bbox_to_anchor=(.993, top+.055),
+                          ncols=len(handles), columnspacing=1.15, frameon=False, fontsize=9)
+        figure.savefig(directory/f"{filename}.png", dpi=150)
     error_summary(prices).to_csv(directory/"price_errors.csv", index=False)
     memory_summary(prices).to_csv(directory/"asian_memory.csv", index=False)
 
