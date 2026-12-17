@@ -1,0 +1,37 @@
+step,seconds,generator
+Common block calibration (MOT),0.38421976200015706,Heston
+Common path support,0.008364307000192639,Heston
+Fit signature priors,15.392962277999686,Heston
+Guyon stitching / own Markovization,0.00048045299990917556,Heston
+Level-2 moment only,0.048810192000019015,Heston
+Level-2 moment + transfer,0.01184327700002541,Heston
+Previous VIX,0.007574336000288895,Heston
+Level-2 state,0.008498215000145137,Heston
+Linear Sig 2,0.01937353700031963,Heston
+Linear Sig 3,0.03410677099964232,Heston
+Linear Sig 4,0.07385544200042204,Heston
+Softmax Sig 4,0.07999861400003283,Heston
+Common block calibration (MOT),0.47043992299995807,Volterra–Stein–Stein
+Common path support,0.014135287999579305,Volterra–Stein–Stein
+Fit signature priors,17.063246730000174,Volterra–Stein–Stein
+Guyon stitching / own Markovization,0.0005439760002445837,Volterra–Stein–Stein
+Level-2 moment only,0.08710323400009656,Volterra–Stein–Stein
+Level-2 moment + transfer,0.018194791000041732,Volterra–Stein–Stein
+Previous VIX,0.01031824499978029,Volterra–Stein–Stein
+Level-2 state,0.013228049000190367,Volterra–Stein–Stein
+Linear Sig 2,0.023485191999952804,Volterra–Stein–Stein
+Linear Sig 3,0.08224598500009961,Volterra–Stein–Stein
+Linear Sig 4,0.09767368299981172,Volterra–Stein–Stein
+Softmax Sig 4,0.09716292600023735,Volterra–Stein–Stein
+Common block calibration (MOT),0.47271300600004906,Rough Bergomi
+Common path support,0.008650508999835438,Rough Bergomi
+Fit signature priors,15.929365299999972,Rough Bergomi
+Guyon stitching / own Markovization,0.0003868939998028509,Rough Bergomi
+Level-2 moment only,0.02520637399993575,Rough Bergomi
+Level-2 moment + transfer,0.008062830000199028,Rough Bergomi
+Previous VIX,0.006484388999979274,Rough Bergomi
+Level-2 state,0.008333422999839968,Rough Bergomi
+Linear Sig 2,0.012760879999859753,Rough Bergomi
+Linear Sig 3,0.023873235999872122,Rough Bergomi
+Linear Sig 4,0.06471833800014792,Rough Bergomi
+Softmax Sig 4,0.06508718500026589,Rough Bergomi

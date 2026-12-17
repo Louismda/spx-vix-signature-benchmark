@@ -15,7 +15,7 @@ def main():
     arguments = parser.parse_args()
     tables = run(arguments.mode, None if arguments.bounds == "off" else arguments.bounds,
                  arguments.output, arguments.seed)
-    figures(tables["prices"], arguments.output)
+    figures(tables["prices"], arguments.output, tables["bounds"])
 
 
 if __name__ == "__main__":

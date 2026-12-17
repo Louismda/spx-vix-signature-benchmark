@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 
+from .bounds import compress
 from .laws import CALIBRATION_TOL, PathFlow, fit_moment, quote_range
 from .market import (QUOTE_STAGE, fit_blocks, make_blocks, make_grid, quotes_from_mc,
                      solve_lp, standard_error)
@@ -163,22 +164,20 @@ def run_market(generator, mode, seed, bounds):
     if bounds:
         eq, rhs = flow.equalities()
         feasible = policies["moment_only"] is not None
-        if feasible:
-            constrained = sparse.vstack([eq, sparse.csr_matrix(quote_vector)], format="csr")
-        if feasible and final_feasible:
-            diagnostic = sparse.vstack(
-                [constrained, sparse.csr_matrix(flow.increment_moment(next_stage))], format="csr"
-            )
+        final_vector = flow.increment_moment(next_stage)
         for product, level, cash, _ in payoffs(leaves, forward):
             if bounds == "selected" and level != INTERVAL_LEVEL[product]:
                 continue
-            cost = flow.objective(cash)
-            lo, hi = interval(cost, eq, rhs)
-            low_moment, high_moment = interval(cost, constrained, np.r_[rhs, target]) if feasible else (
+            reduced, totals, (cost, q23, q34) = compress(
+                flow, eq, rhs, flow.objective(cash), quote_vector, final_vector)
+            constrained = sparse.vstack([reduced, sparse.csr_matrix(q23)], format="csr")
+            diagnostic = sparse.vstack([constrained, sparse.csr_matrix(q34)], format="csr")
+            lo, hi = interval(cost, reduced, totals)
+            low_moment, high_moment = interval(cost, constrained, np.r_[totals, target]) if feasible else (
                 np.nan, np.nan)
             diag_lo, diag_hi = np.nan, np.nan
-            if feasible and final_feasible and level == INTERVAL_LEVEL[product]:
-                diag_lo, diag_hi = interval(cost, diagnostic, np.r_[rhs, target, final_target])
+            if feasible and final_feasible:
+                diag_lo, diag_hi = interval(cost, diagnostic, np.r_[totals, target, final_target])
             bounds_table.append(dict(product=product, level=level, lower=lo, upper=hi,
                                      moment_lower=low_moment, moment_upper=high_moment,
                                      diagnostic_lower=diag_lo, diagnostic_upper=diag_hi))

@@ -1,47 +1,45 @@
 # SPX–VIX calibration with path signatures
 
-A reproducible comparison of Guyon-style Markovian stitching, level-two signature moment constraints, and level-two signature transition states. Heston, rough Bergomi, and Volterra–Stein–Stein generate three synthetic markets. The common blocks use synthetic option quotes, VIX bin masses and one VIX dependence quote. Independent Monte Carlo paths provide the reference values for the VIX calendar 3–4 and two VIX-triggered SPX Asian puts.
+[Mathematics (PDF)](docs/mathematics.pdf) · [LaTeX source](docs/mathematics.tex) · [Notebook](Benchmark.ipynb) · [Results and bounds](docs/results.md)
 
-[Open the benchmark notebook](Benchmark.ipynb) · [Read the methods and definitions](docs/methods.md) · [See the results](docs/results.md) · [Browse example outputs](example/)
+How much can monthly SPX–VIX blocks tell us about a payoff spanning several months? This benchmark compares nine ways to connect the same four blocks. Heston, Volterra–Stein–Stein and rough Bergomi generate independent training and test samples.
 
-![Held-out VIX calendar prices under three reference models](example/vix_calendar_3_4.png)
+**The payoff matters.** In the research run, adding a squared VIX spread quote from the calendar's own window to the earlier quote reduces the zero-strike calendar interval by 74–78% relative to the original blocks. The same two quotes reduce interval widths by at most 1.11% at the two representative Asian barriers.
 
-## Full signature priors
+![Research calendar prices, learned priors and bounds](example/research_vix_calendar_3_4.png)
 
-The benchmark also fits Gaussian priors with linear signature means at orders 2, 3 and 4 and a categorical softmax prior at order 4. These methods have **additional training information**. They learn from simulated joint histories, including the 3–4 transition. Independent paths are reserved for test prices. The original methods and their figures above remain available as baselines.
+The first row compares stitching, moment projection and transfer, previous VIX and signed area. The second row compares linear signature means at orders 2–4 and order-4 softmax. These learned priors observe joint training histories including the 3–4 transition. Transfer uses only a 2–3 dependence quote. The third row gives the feasible price intervals for each set of exact constraints. All intervals condition on the selected blocks and next-SPX kernels.
 
-[Quick-run pricing errors for all methods](example/full_signature_errors.csv) · [Research-run errors](example/research_full_signature_errors.csv) · [Construction and interpretation](docs/full_signatures.md)
+[Maximum-trigger Asian put](example/research_asian_put_vix_maximum.png) · [Minimum-trigger Asian put](example/research_asian_put_vix_minimum.png) · [Research bounds](example/research_bounds.csv) · [All outputs](example/)
 
-## Reproduce the benchmark
+## Reproduce the results
 
-Requires Python 3.11 or later. Run these commands from the repository root.
+Use Python 3.11 or later from the repository root.
 
-~~~text
+~~~sh
 python -m pip install -e ".[notebook]"
-python -m benchmark --mode quick --bounds all --output results
 python -m unittest discover -s tests
+python -m benchmark --mode quick --bounds all --output results
+python -m benchmark --mode research --bounds all --output research
 ~~~
 
-Open `Benchmark.ipynb` to read the bundled figures and tables. Its first code cell can switch to running the experiment locally. The research setting uses a finer time mesh, an additional VIX node per fixing, and more Monte Carlo paths. The selected-bounds setting solves one strike or barrier per product. The quick example computes bounds at all displayed levels.
+Open the notebook and set `MODE` to `"quick"` or `"research"` to read either bundled run. Set `RECOMPUTE = True` to regenerate outputs. The CLI accepts `--bounds selected` for one level per payoff or `--bounds off` for point prices only.
 
-## What the experiment measures
+| Setting | Training paths | Test paths | Steps per day | VIX nodes per fixing |
+|---|---:|---:|---:|---:|
+| Quick | 25,000 | 55,000 | 1 | 3 |
+| Research | 100,000 | 200,000 | 2 | 4 |
 
-- **Common calibration.** Fit overlapping 30-day SPX–VIX blocks by linear optimal transport. The exact conditional martingale and log-contract identities apply at every active state. SPX vanilla residuals and VIX price residuals from binning are reported in market units.
-- **Moment constraint.** Match the synthetic squared VIX 2–3 spread, which is twice the second-level signature of that one-dimensional subpath in VIX points. Compare the minimum-entropy law using this moment alone and a separate forecast that transfers its fitted multiplier to other dates. Linear optimization gives price bounds with the moment imposed directly on admissible laws.
-- **Signature as state.** Use current SPX, the preceding VIX and a quantised level-two signed area in the transition kernel. Compare it with the preceding-VIX control and with its own Markovization. Since every law preserves the common blocks, its own Markovization is exactly Guyon stitching in this experiment.
-- **Admissible laws.** Report feasibility and affine dimension. Positive dimension means there are uncountably many laws. A single independent interior equality reduces dimension by one. Counting the discrete paths would count the support of a law.
-- **Out-of-sample pricing.** Report held-out prices, errors against raw and gridded Monte Carlo, Asian trigger frequencies and conditional put values. The finite-grid bounds pertain to the stated fixed-block universe. The raw reference also reflects grid approximation error.
+## Implementation
 
-## Code map
-
-| File | Responsibility |
-| --- | --- |
-| [simulation.py](benchmark/simulation.py) | Three reference models and conditional 30-day VIX calculations |
-| [market.py](benchmark/market.py) | Grids, quote construction and common block calibration |
-| [signature.py](benchmark/signature.py) | Level-two tensor and pre-fixing area update |
-| [laws.py](benchmark/laws.py) | Path flows, stitching, moment projection and signature-state projection |
-| [payoffs.py](benchmark/payoffs.py) | Definitions and units of the three exotics |
-| [experiment.py](benchmark/experiment.py) | Benchmark, validation and price-bound optimization |
-| [report.py](benchmark/report.py) | Figures, pricing errors and memory decomposition |
-
-The [full tensor implementation](benchmark/priors.py) exports coefficients by fixing and tensor word in `signature_coefficients.csv`.
+| Module | Role |
+|---|---|
+| [simulation.py](benchmark/simulation.py) | Three reference laws and conditional VIX fixings |
+| [market.py](benchmark/market.py) | Vanilla panel, grids and two linear programs for monthly blocks |
+| [signature.py](benchmark/signature.py) | Two-channel signed area and localized VIX moments |
+| [priors.py](benchmark/priors.py) | Full signatures of time, log SPX and VIX, ridge and softmax fits |
+| [laws.py](benchmark/laws.py) | History flows, stitching, moment calibration and Sinkhorn projections |
+| [bounds.py](benchmark/bounds.py) | Exact recombination of equivalent histories for each payoff |
+| [payoffs.py](benchmark/payoffs.py) | Calendar and two Asian puts |
+| [experiment.py](benchmark/experiment.py) | Price bounds, dual checks and comparisons |
+| [report.py](benchmark/report.py) | Figures and error tables |

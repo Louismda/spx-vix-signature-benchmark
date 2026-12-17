@@ -1,0 +1,10 @@
+{
+  "mode": "research",
+  "seed": 94732,
+  "bounds": "all",
+  "signature_ridge": 0.001,
+  "training_paths": 100000,
+  "test_paths": 200000,
+  "steps_per_day": 2,
+  "vix_nodes_per_fixing": 4
+}
