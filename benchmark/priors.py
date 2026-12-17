@@ -1,18 +1,16 @@
-"""Linear and categorical priors on the full pre-fixing signature."""
+"""Linear Gaussian prior on the full pre-fixing signature."""
 from dataclasses import dataclass
 from itertools import product
 
 import numpy as np
-from scipy.optimize import minimize
 from scipy.special import log_softmax
 
 from .signature import SPOT_SCALE, VIX_SCALE
 from .simulation import V0
 
-ORDERS = (2, 3, 4)
+ORDER = 3
 RIDGE = 1e-3
-PRIOR_LABELS = {f"linear_{n}": f"Linear Sig {n}" for n in ORDERS}
-PRIOR_LABELS["softmax_4"] = "Softmax Sig 4"
+PRIOR_LABELS = {"signature_prior": "Signature prior"}
 
 
 def words(order):
@@ -53,17 +51,15 @@ def features(prefix, order):
 class Prior:
     order: int
     theta: np.ndarray
-    variance: float | None = None
+    variance: float
 
     def log_weights(self, signature, nodes):
-        prediction = signature[:, :len(self.theta)] @ self.theta
-        if self.variance is None:
-            return log_softmax(prediction, axis=1)
+        prediction = signature @ self.theta
         z = (nodes-V0)/VIX_SCALE
         return log_softmax(-.5*(prediction[:, None]-z)**2/self.variance, axis=1)
 
 
-def fit_priors(paths, grid):
+def fit_priors(paths):
     """Fit each date separately. Compress repeated gridded observations by counts."""
     fitted = {name: {} for name in PRIOR_LABELS}
     for j in range(1, paths.v.shape[1]):
@@ -71,30 +67,11 @@ def fit_priors(paths, grid):
         data[:, ::2], data[:, 1::2] = paths.x[:, :j+1], paths.v[:, :j+1]
         rows, count = np.unique(data, axis=0, return_counts=True)
         weights = count/count.sum()
-        design = features(rows[:, :-1], max(ORDERS))
+        x = features(rows[:, :-1], ORDER)
         z = (rows[:, -1]-V0)/VIX_SCALE
-        for n in ORDERS:
-            x = design[:, :len(words(n))]
-            penalty = np.eye(x.shape[1])*RIDGE
-            penalty[0, 0] = 0.
-            theta = np.linalg.solve((x.T*weights)@x+penalty, x.T@(weights*z))
-            variance = max(float(weights @ (z-x@theta)**2), 1e-6)
-            fitted[f"linear_{n}"][j] = Prior(n, theta, variance)
-
-        nodes = grid.vix[j]
-        target = np.eye(len(nodes))[np.searchsorted(nodes, rows[:, -1])]
-
-        def objective(flat):
-            theta = flat.reshape(-1, len(nodes))
-            logp = log_softmax(design@theta, axis=1)
-            loss = -weights @ (target*logp).sum(axis=1) + .5*RIDGE*np.sum(theta[1:]**2)
-            grad = design.T @ (weights[:, None]*(np.exp(logp)-target))
-            grad[1:] += RIDGE*theta[1:]
-            return loss, grad.ravel()
-
-        result = minimize(objective, np.zeros(design.shape[1]*len(nodes)), jac=True,
-                          method="L-BFGS-B", options={"maxiter": 3000})
-        if not result.success:
-            raise RuntimeError(f"Signature softmax fit failed: {result.message}")
-        fitted["softmax_4"][j] = Prior(4, result.x.reshape(-1, len(nodes)))
+        penalty = np.eye(x.shape[1])*RIDGE
+        penalty[0, 0] = 0.
+        theta = np.linalg.solve((x.T*weights)@x+penalty, x.T@(weights*z))
+        variance = max(float(weights @ (z-x@theta)**2), 1e-6)
+        fitted["signature_prior"][j] = Prior(ORDER, theta, variance)
     return fitted

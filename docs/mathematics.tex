@@ -129,8 +129,8 @@ Let $C(a)=\max(-2,\min(a,2))$. For candidate $z=(v-0.20)/0.10$, the two heuristi
 The area update on page 3 is rounded after each step to the nearest of 33 nodes on $[-4,4]$. Clipping changes the scores only. Payoffs use the VIX nodes themselves. Neither heuristic enforces the spread quote.
 
 \newpage
-\head{05 / 06}{Learning from the full signature}
-The four learned priors use the joint training paths, including the 3--4 transition. This is more information than the single spread quote. The test sample is independent. A separate model is fitted for each market and fixing $i=2,3,4$. At the first fixing all methods use the same conditional law given $S_1$.
+\head{05 / 06}{Signature prior}
+The Signature prior uses the joint training paths, including the 3--4 transition. This is more information than the single spread quote. The test sample is independent. A separate model is fitted for each market and fixing $i=2,3,4$. At the first fixing all methods use the same conditional law given $S_1$.
 
 \sub{What enters the predictor}
 Build a three-channel path from the gridded observations. Start at zero and, for $k=1,\ldots,i$, advance time and log spot along the first segment. Only for $k<i$, append the second segment to reveal VIX:
@@ -138,28 +138,23 @@ Build a three-channel path from the gridded observations. Start at zero and, for
  \left(1,\frac{\log(S_k/S_{k-1})}{0.15},0\right),\qquad
  \left(0,0,\frac{V_k-V_{k-1}}{0.10}\right).
 \]
-Time is measured in months. Stop before observing $V_i$. Write $\phi_N(h)$ for the flattened signature, including the constant and all words in time, log spot and VIX. Its dimension $\sum_{k=0}^N3^k$ is 13, 40 or 121. This path differs from the original area path in both interpolation and channels. There is no area rounding here.
+Time is measured in months. Stop before observing $V_i$. Write $\phi_3(h)$ for the flattened signature, including the constant and all words in time, log spot and VIX. Its dimension $\sum_{k=0}^3 3^k$ is 40. This path differs from the original area path in both interpolation and channels. There is no area rounding here.
 
 \sub{A linear conditional mean}
-Let $\widehat{\E}$ denote a training average, $Z_i=(V_i-0.20)/0.10$ and $\lambda=10^{-3}$. Exclude the intercept from the penalty. For each order fit
+Let $\widehat{\E}$ denote a training average, $Z_i=(V_i-0.20)/0.10$ and $\lambda=10^{-3}$. Exclude the intercept from the penalty. At order 3 fit
 \[
  \widehat\theta=\arg\min_\theta
- \widehat{\E}[(Z_i-\theta^\top\phi_N)^2]+\lambda\|\theta_{\ne0}\|^2 .
+ \widehat{\E}[(Z_i-\theta^\top\phi_3)^2]+\lambda\|\theta_{\ne0}\|^2 .
 \]
-Equivalently solve $(\widehat{\E}[\phi_N\phi_N^\top]+\lambda\,\mathrm{diag}(0,1,\ldots,1))\theta
-=\widehat{\E}[\phi_N Z_i]$. With $m(h)=\widehat\theta^\top\phi_N(h)$ and $\tau^2$ the residual mean square floored at $10^{-6}$, assign probabilities on the VIX grid by
+Equivalently solve $(\widehat{\E}[\phi_3\phi_3^\top]+\lambda\,\mathrm{diag}(0,1,\ldots,1))\theta
+=\widehat{\E}[\phi_3 Z_i]$. With $m(h)=\widehat\theta^\top\phi_3(h)$ and $\tau^2$ the residual mean square floored at $10^{-6}$, assign probabilities on the VIX grid by
 \[
  p(v\mid h)\propto\exp\!\left(-\frac{(z(v)-m(h))^2}{2\tau^2}\right).
 \]
 Expanding the square leaves $m(h)z(v)/\tau^2$ as the only interaction in the log weights. A shift in the mean common to all histories at a spot cancels during projection. The fitted mean need not equal the projected mean.
 
-\sub{A conditional distribution at order four}
-For each node $v$ assign a coefficient vector $\theta_v$ and use
-\[
- p(v\mid h)=\frac{\exp(\theta_v^\top\phi_4(h))}
- {\sum_w\exp(\theta_w^\top\phi_4(h))}.
-\]
-Minimize average negative log likelihood plus $\lambda\sum_v\|\theta_{v,\ne0}\|^2/2$. Both families use the local projections of page 4 in forward order. The incoming masses evolve with earlier choices. This procedure carries no general claim of global path-space KL optimality. Changing the prior changes point prices while leaving $\mathcal M_b$ unchanged.
+\sub{Projection onto the calibrated blocks}
+The Signature prior uses the local projections of page 4 in forward order. The incoming masses evolve with earlier choices. This procedure carries no general claim of global path-space KL optimality. Changing the prior changes point prices while leaving $\mathcal M_b$ unchanged.
 
 \newpage
 \head{06 / 06}{Pricing, bounds and reference values}

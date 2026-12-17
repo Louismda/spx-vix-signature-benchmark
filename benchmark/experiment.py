@@ -84,16 +84,14 @@ def run_market(generator, mode, seed, bounds):
     forward = train.v.mean()
 
     start = perf_counter()
-    priors = fit_priors(grid_train, grid)
-    calibration.append(dict(step="Fit signature priors", seconds=perf_counter()-start))
+    priors = fit_priors(grid_train)
+    calibration.append(dict(step="Fit signature prior", seconds=perf_counter()-start))
     coefficients = []
     for name, stages in priors.items():
         for j, prior in stages.items():
-            for word, row in zip(words(prior.order), prior.theta, strict=True):
-                for k, value in enumerate(np.atleast_1d(row)):
-                    coefficients.append(dict(model=LABELS[name], fixing=j+1, word=word,
-                                             node=grid.vix[j][k] if prior.variance is None else None,
-                                             coefficient=value, variance=prior.variance))
+            for word, value in zip(words(prior.order), prior.theta, strict=True):
+                coefficients.append(dict(model=LABELS[name], fixing=j+1, word=word,
+                                         coefficient=value, variance=prior.variance))
     policies = {}
     for method in LABELS:
         start = perf_counter()

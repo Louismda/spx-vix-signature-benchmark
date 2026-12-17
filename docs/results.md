@@ -6,15 +6,15 @@ All tables use seed 94732. The reported errors are mean absolute errors across t
 
 ![Research calendar](../example/research_vix_calendar_3_4.png)
 
-Research errors in VIX points are shown below. Stitching and moment-only agree because the last VIX transition and the joint law of VIX 3 and SPX 4 are unchanged. Transfer carries the multiplier from 2–3 to 3–4. The learned priors observe the 3–4 transition in the training sample, so the two experiments use different information.
+Research errors in VIX points are shown below. Stitching and moment-only agree because the last VIX transition and the joint law of VIX 3 and SPX 4 are unchanged. Transfer carries the multiplier from 2–3 to 3–4. The Signature prior observes the 3–4 transition in the training sample, so the two experiments use different information.
 
-| Generator | Stitching | Transfer | Area | Linear 2 | Linear 3 | Linear 4 | Softmax 4 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Heston | 1.696 | 0.082 | 1.009 | 0.115 | 0.107 | 0.105 | 0.140 |
-| Volterra–Stein–Stein | 1.937 | 0.151 | 1.031 | 0.331 | 0.317 | 0.320 | 0.407 |
-| Rough Bergomi | 1.716 | 0.410 | 0.890 | 0.350 | 0.359 | 0.362 | 0.483 |
+| Generator | Stitching | Transfer | Area | Signature prior |
+|---|---:|---:|---:|---:|
+| Heston | 1.696 | 0.082 | 1.009 | 0.107 |
+| Volterra–Stein–Stein | 1.937 | 0.151 | 1.031 | 0.317 |
+| Rough Bergomi | 1.716 | 0.410 | 0.890 | 0.359 |
 
-Higher orders improve the Heston fit slightly. Order 3 has the lowest linear-prior error for Volterra–Stein–Stein, and order 2 for rough Bergomi. The change from the original area baseline also changes the interpolation, channels, estimation and available training information. It cannot be attributed to tensor order alone.
+The **Signature prior** uses order-3 linear regression. Its calendar error is lower than the signed-area baseline in all three markets. The comparison also changes the interpolation, channels and training information.
 
 ### Zero-strike calendar intervals
 
@@ -31,7 +31,7 @@ The 2–3 quote alone leaves every calendar interval unchanged. The last column 
 
 ## SPX Asian puts
 
-The maximum trigger needs one VIX observation above or at the barrier. The minimum trigger requires all four. In the research run stitching has the smallest maximum-trigger error in all three markets. All four learned priors improve on stitching for the minimum trigger, but errors remain large. At barriers 1.20 for the maximum and 0.90 for the minimum, additional moments reduce interval widths by at most 1.11% in either run.
+The maximum trigger needs one VIX observation above or at the barrier. The minimum trigger requires all four. In the research run stitching has the smallest maximum-trigger error in all three markets. The Signature prior improves on stitching for the minimum trigger, but errors remain large. At barriers 1.20 for the maximum and 0.90 for the minimum, additional moments reduce interval widths by at most 1.11% in either run.
 
 ![Maximum trigger, research](../example/research_asian_put_vix_maximum.png)
 

@@ -35,18 +35,20 @@ class PriorTests(unittest.TestCase):
         self.paths = Paths(np.ones((len(v), 5)), v)
 
     def test_no_future_observations(self):
-        fit = fit_priors(self.paths, self.grid)
+        fit = fit_priors(self.paths)
+        self.assertEqual(PRIOR_LABELS, {"signature_prior": "Signature prior"})
+        self.assertEqual(fit["signature_prior"][1].theta.shape, (40,))
         other = Paths(self.paths.x.copy(), self.paths.v.copy())
         other.x[:, 2:] *= 1.01
         other.v[:, 2:] = other.v[::-1, 2:]
-        changed = fit_priors(other, self.grid)
+        changed = fit_priors(other)
         for name in PRIOR_LABELS:
             np.testing.assert_allclose(fit[name][1].theta, changed[name][1].theta)
 
     def test_projected_laws(self):
         flow = PathFlow((np.array([[[.5], [.5]]]),)*4, self.grid)
         eq, rhs = flow.equalities()
-        for name, priors in fit_priors(self.paths, self.grid).items():
+        for name, priors in fit_priors(self.paths).items():
             with self.subTest(name=name):
                 fit = flow.law(name, priors=priors)
                 np.testing.assert_allclose(eq@fit, rhs, atol=1e-10)

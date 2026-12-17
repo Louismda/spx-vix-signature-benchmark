@@ -25,10 +25,7 @@ STYLES = {
     MOMENT_ONLY: ("#78A19A", "v", "-."),
     LAG: ("#AE7828", "d", ":"),
     STATE: ("#9C4636", "s", "-"),
-    LABELS["linear_2"]: ("#7253A3", "^", ":"),
-    LABELS["linear_3"]: ("#C55391", "v", "--"),
-    LABELS["linear_4"]: ("#184A83", "x", "-"),
-    LABELS["softmax_4"]: ("#168257", "+", "-."),
+    LABELS["signature_prior"]: ("#0067be", "D", "-"),
 }
 FILENAMES = ("vix_calendar_3_4", "asian_put_vix_maximum", "asian_put_vix_minimum")
 
@@ -71,7 +68,7 @@ def figures(prices, output, bounds=None):
     with_bounds = bounds is not None and not bounds.empty
     panels = [
         ("Monthly blocks and dependence quotes", [RAW_MC, GRID_MC, STITCH, MOMENT_ONLY, MOMENT, LAG, STATE]),
-        ("Priors fitted to training paths", [RAW_MC, GRID_MC, STATE, *PRIOR_LABELS.values()]),
+        ("Order 3 regression on training paths", [RAW_MC, GRID_MC, STATE, *PRIOR_LABELS.values()]),
     ]
     short = {STITCH: "Stitching", MOMENT_ONLY: "Moment only", MOMENT: "Transfer",
              LAG: "Previous VIX", STATE: "Signed area", RAW_MC: "MC", GRID_MC: "Gridded MC"}

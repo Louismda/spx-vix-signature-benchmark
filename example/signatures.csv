@@ -19,22 +19,10 @@ Level-2 state,SS,0.31771598657034883,Heston
 Level-2 state,SV,-1.8689254787859766e-13,Heston
 Level-2 state,VS,1.8676249782800802e-13,Heston
 Level-2 state,VV,0.21635378969001395,Heston
-Linear Sig 2,SS,0.3177159865703491,Heston
-Linear Sig 2,SV,-2.2909857604752615e-12,Heston
-Linear Sig 2,VS,2.2908758223749714e-12,Heston
-Linear Sig 2,VV,0.2163537896900158,Heston
-Linear Sig 3,SS,0.31771598657034944,Heston
-Linear Sig 3,SV,-2.0937800104814386e-12,Heston
-Linear Sig 3,VS,2.0935028884061513e-12,Heston
-Linear Sig 3,VV,0.21635378969001415,Heston
-Linear Sig 4,SS,0.31771598657034933,Heston
-Linear Sig 4,SV,-1.9036948666756315e-12,Heston
-Linear Sig 4,VS,1.9034422475694424e-12,Heston
-Linear Sig 4,VV,0.21635378969001423,Heston
-Softmax Sig 4,SS,0.31771598657034833,Heston
-Softmax Sig 4,SV,-2.56763837622187e-12,Heston
-Softmax Sig 4,VS,2.567500899386399e-12,Heston
-Softmax Sig 4,VV,0.21635378969001506,Heston
+Signature prior,SS,0.31771598657034944,Heston
+Signature prior,SV,-2.0937800104814386e-12,Heston
+Signature prior,VS,2.0935028884061513e-12,Heston
+Signature prior,VV,0.21635378969001415,Heston
 Training Monte Carlo,SS,0.3404834628865571,Heston
 Training Monte Carlo,SV,-0.3561390398207809,Heston
 Training Monte Carlo,VS,-0.00035416530452293116,Heston
@@ -67,22 +55,10 @@ Level-2 state,SS,0.2999867843109733,Volterra–Stein–Stein
 Level-2 state,SV,-4.877031938022025e-13,Volterra–Stein–Stein
 Level-2 state,VS,4.877639091238617e-13,Volterra–Stein–Stein
 Level-2 state,VV,0.27870063825638614,Volterra–Stein–Stein
-Linear Sig 2,SS,0.2999867843109747,Volterra–Stein–Stein
-Linear Sig 2,SV,-3.2595746848190776e-12,Volterra–Stein–Stein
-Linear Sig 2,VS,3.2594334132760028e-12,Volterra–Stein–Stein
-Linear Sig 2,VV,0.2787006382563853,Volterra–Stein–Stein
-Linear Sig 3,SS,0.2999867843109739,Volterra–Stein–Stein
-Linear Sig 3,SV,-2.637431831091497e-12,Volterra–Stein–Stein
-Linear Sig 3,VS,2.6376533335953356e-12,Volterra–Stein–Stein
-Linear Sig 3,VV,0.27870063825638536,Volterra–Stein–Stein
-Linear Sig 4,SS,0.2999867843109749,Volterra–Stein–Stein
-Linear Sig 4,SV,-2.090276953262138e-12,Volterra–Stein–Stein
-Linear Sig 4,VS,2.0905739162371817e-12,Volterra–Stein–Stein
-Linear Sig 4,VV,0.2787006382563854,Volterra–Stein–Stein
-Softmax Sig 4,SS,0.2999867843109744,Volterra–Stein–Stein
-Softmax Sig 4,SV,-1.5144656904421405e-12,Volterra–Stein–Stein
-Softmax Sig 4,VS,1.5145443493097543e-12,Volterra–Stein–Stein
-Softmax Sig 4,VV,0.27870063825638514,Volterra–Stein–Stein
+Signature prior,SS,0.2999867843109739,Volterra–Stein–Stein
+Signature prior,SV,-2.637431831091497e-12,Volterra–Stein–Stein
+Signature prior,VS,2.6376533335953356e-12,Volterra–Stein–Stein
+Signature prior,VV,0.27870063825638536,Volterra–Stein–Stein
 Training Monte Carlo,SS,0.3379499977491545,Volterra–Stein–Stein
 Training Monte Carlo,SV,-0.37185002068618755,Volterra–Stein–Stein
 Training Monte Carlo,VS,-0.0015744675843683883,Volterra–Stein–Stein
@@ -115,22 +91,10 @@ Level-2 state,SS,0.2918168612139464,Rough Bergomi
 Level-2 state,SV,-0.011761444090519447,Rough Bergomi
 Level-2 state,VS,-1.9617274588080123e-13,Rough Bergomi
 Level-2 state,VV,0.268662971226191,Rough Bergomi
-Linear Sig 2,SS,0.2918168612139453,Rough Bergomi
-Linear Sig 2,SV,-0.011761444093071267,Rough Bergomi
-Linear Sig 2,VS,2.3554574377803632e-12,Rough Bergomi
-Linear Sig 2,VV,0.268662971226191,Rough Bergomi
-Linear Sig 3,SS,0.29181686121394523,Rough Bergomi
-Linear Sig 3,SV,-0.011761444091234757,Rough Bergomi
-Linear Sig 3,VS,5.190288803063356e-13,Rough Bergomi
-Linear Sig 3,VV,0.268662971226191,Rough Bergomi
-Linear Sig 4,SS,0.2918168612139457,Rough Bergomi
-Linear Sig 4,SV,-0.01176144409109997,Rough Bergomi
-Linear Sig 4,VS,3.8431598279876607e-13,Rough Bergomi
-Linear Sig 4,VV,0.2686629712261908,Rough Bergomi
-Softmax Sig 4,SS,0.2918168612139462,Rough Bergomi
-Softmax Sig 4,SV,-0.011761444090397505,Rough Bergomi
-Softmax Sig 4,VS,-3.1812058201105705e-13,Rough Bergomi
-Softmax Sig 4,VV,0.268662971226191,Rough Bergomi
+Signature prior,SS,0.29181686121394523,Rough Bergomi
+Signature prior,SV,-0.011761444091234757,Rough Bergomi
+Signature prior,VS,5.190288803063356e-13,Rough Bergomi
+Signature prior,VV,0.268662971226191,Rough Bergomi
 Training Monte Carlo,SS,0.3250910871793601,Rough Bergomi
 Training Monte Carlo,SV,-0.3604814925081318,Rough Bergomi
 Training Monte Carlo,VS,-0.0017076732218340948,Rough Bergomi
