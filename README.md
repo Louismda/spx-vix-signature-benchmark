@@ -1,6 +1,6 @@
 # SPX–VIX calibration with path signatures
 
-[Mathematics (PDF)](docs/mathematics.pdf) · [LaTeX source](docs/mathematics.tex) · [Notebook](Benchmark.ipynb) · [Results and bounds](docs/results.md)
+[LaTeX source](docs/mathematics.tex) · [Notebook](Benchmark.ipynb) · [Results and bounds](docs/results.md)
 
 How much can monthly SPX–VIX blocks tell us about a payoff spanning several months? This benchmark compares nine ways to connect the same four blocks. Heston, Volterra–Stein–Stein and rough Bergomi generate independent training and test samples.
 

@@ -1,6 +1,6 @@
 # Mathematical formulation
 
-[Read the six-page note](mathematics.pdf) · [LaTeX source](mathematics.tex) · [Full signature implementation](full_signatures.md)
+[LaTeX source](mathematics.tex) · [Full signature implementation](full_signatures.md)
 
 | Page | Question |
 |---:|---|
