@@ -12,6 +12,7 @@ from .laws import CALIBRATION_TOL, PathFlow, fit_moment, quote_range
 from .market import (QUOTE_STAGE, fit_blocks, make_blocks, make_grid, quotes_from_mc,
                      solve_lp, standard_error)
 from .payoffs import payoffs
+from .priors import PRIOR_LABELS, RIDGE, fit_priors, words
 from .signature import WORDS, tensor, vix_increment_squared
 from .simulation import GENERATORS, simulate
 
@@ -20,7 +21,7 @@ LABELS = {"stitching": "Guyon stitching / own Markovization",
           "moment_only": "Level-2 moment only",
           "signature_moment": "Level-2 moment + transfer",
           "lag": "Previous VIX",
-          "signature_state": "Level-2 state"}
+          "signature_state": "Level-2 state", **PRIOR_LABELS}
 INTERVAL_LEVEL = {"VIX calendar 3–4": 0., "Asian put / VIX maximum": 1.2,
                   "Asian put / VIX minimum": .9}
 
@@ -81,10 +82,23 @@ def run_market(generator, mode, seed, bounds):
     grid_test = grid.map(test)
     forward = train.v.mean()
 
+    start = perf_counter()
+    priors = fit_priors(grid_train, grid)
+    calibration.append(dict(step="Fit signature priors", seconds=perf_counter()-start))
+    coefficients = []
+    for name, stages in priors.items():
+        for j, prior in stages.items():
+            for word, row in zip(words(prior.order), prior.theta, strict=True):
+                for k, value in enumerate(np.atleast_1d(row)):
+                    coefficients.append(dict(model=LABELS[name], fixing=j+1, word=word,
+                                             node=grid.vix[j][k] if prior.variance is None else None,
+                                             coefficient=value, variance=prior.variance))
     policies = {}
     for method in LABELS:
         start = perf_counter()
-        if method == "moment_only":
+        if method in priors:
+            policies[method] = flow.law(method, priors=priors[method])
+        elif method == "moment_only":
             policies[method], dependence = fit_moment(flow, target)
         elif method == "signature_moment":
             policies[method] = flow.law(method, dependence["beta"]) if policies["moment_only"] is not None else None
@@ -171,6 +185,7 @@ def run_market(generator, mode, seed, bounds):
 
     return {name: pd.DataFrame(records).assign(generator=generator.name)
             for name, records in dict(prices=prices, calibration=calibration, checks=checks,
+                                      signature_coefficients=coefficients,
                                       signatures=signatures, dimensions=dimensions, vanilla=vanilla,
                                       dependence=[dependence], bounds=bounds_table).items()}
 
@@ -180,7 +195,7 @@ def run(mode="quick", bounds="selected", output="results", seed=94732):
     directory = Path(output)
     directory.mkdir(parents=True, exist_ok=True)
     (directory/"settings.json").write_text(json.dumps(dict(
-        mode=mode, seed=seed, bounds=bounds,
+        mode=mode, seed=seed, bounds=bounds, signature_ridge=RIDGE,
         training_paths=SETTINGS[mode][0], test_paths=SETTINGS[mode][1],
         steps_per_day=SETTINGS[mode][2], vix_nodes_per_fixing=SETTINGS[mode][3],
     ), indent=2)+"\n", encoding="utf-8")

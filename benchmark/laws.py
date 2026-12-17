@@ -8,6 +8,7 @@ from scipy.optimize import brentq
 from .market import QUOTE_STAGE, Equalities, condition
 from .signature import VIX_SCALE, advance_area, quantise, vix_increment_squared
 from .simulation import V0
+from .priors import features
 
 TILT_LAG = 0.9
 TILT_AREA = 0.6
@@ -97,7 +98,7 @@ class PathFlow:
     def objective(self, payoff):
         return np.bincount(self.leaf_choice, weights=self.leaf_weight*payoff, minlength=self.n)
 
-    def law(self, method, beta=0.):
+    def law(self, method, beta=0., priors=None):
         """Propagate exact path mass through independence or fitted VIX couplings."""
         fit = np.zeros(self.n)
         for j, stage in enumerate(self.stages):
@@ -111,6 +112,22 @@ class PathFlow:
             use_independence = method == "stitching" or (method == "moment_only" and j != QUOTE_STAGE)
             if use_independence or j == 0:
                 fit[stage.ids] = incoming[stage.row]*conditional[stage.spot[stage.row], stage.vix]
+                continue
+
+            if priors is not None:
+                # Decode observed prefixes only. Each row keeps its own incoming mass.
+                prefix = np.empty_like(stage.prefix, dtype=float)
+                for k, ids in enumerate(stage.prefix.T):
+                    nodes = self.grid.spot if k % 2 == 0 else self.grid.vix
+                    prefix[:, k] = nodes[k//2][ids]
+                prior = priors[j]
+                scores = prior.log_weights(features(prefix, prior.order), self.grid.vix[j])
+                joint = np.zeros_like(scores)
+                for spot in np.unique(stage.spot):
+                    selected = (stage.spot == spot) & (incoming > 0)
+                    joint[selected] = entropy_coupling(incoming[selected], marginal[spot],
+                                                       scores[selected])
+                fit[stage.ids] = joint[stage.row, stage.vix]
                 continue
 
             # Group exactly by the variables in the transition kernel.

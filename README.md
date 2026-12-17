@@ -1,10 +1,16 @@
-# SPX–VIX calibration with level-two signatures
+# SPX–VIX calibration with path signatures
 
-A reproducible comparison of Guyon-style Markovian stitching, level-two signature moment constraints, and level-two signature transition states. Heston, rough Bergomi, and Volterra–Stein–Stein generate three synthetic markets. The calibration sees synthetic option quotes and one VIX dependence quote. Independent Monte Carlo paths provide the reference values for the VIX calendar 3–4 and two VIX-triggered SPX Asian puts.
+A reproducible comparison of Guyon-style Markovian stitching, level-two signature moment constraints, and level-two signature transition states. Heston, rough Bergomi, and Volterra–Stein–Stein generate three synthetic markets. The common blocks use synthetic option quotes, VIX bin masses and one VIX dependence quote. Independent Monte Carlo paths provide the reference values for the VIX calendar 3–4 and two VIX-triggered SPX Asian puts.
 
 [Open the benchmark notebook](Benchmark.ipynb) · [Read the methods and definitions](docs/methods.md) · [See the results](docs/results.md) · [Browse example outputs](example/)
 
 ![Held-out VIX calendar prices under three reference models](example/vix_calendar_3_4.png)
+
+## Full signature priors
+
+The benchmark also fits Gaussian priors with linear signature means at orders 2, 3 and 4 and a categorical softmax prior at order 4. These methods have **additional training information**. They learn from simulated joint histories, including the 3–4 transition. Independent paths are reserved for test prices. The original methods and their figures above remain available as baselines.
+
+[Quick-run pricing errors for all methods](example/full_signature_errors.csv) · [Research-run errors](example/research_full_signature_errors.csv) · [Construction and interpretation](docs/full_signatures.md)
 
 ## Reproduce the benchmark
 
@@ -37,3 +43,5 @@ Open `Benchmark.ipynb` to read the bundled figures and tables. Its first code ce
 | [payoffs.py](benchmark/payoffs.py) | Definitions and units of the three exotics |
 | [experiment.py](benchmark/experiment.py) | Benchmark, validation and price-bound optimization |
 | [report.py](benchmark/report.py) | Figures, pricing errors and memory decomposition |
+
+The [full tensor implementation](benchmark/priors.py) exports coefficients by fixing and tensor word in `signature_coefficients.csv`.

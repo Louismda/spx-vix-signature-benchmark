@@ -24,6 +24,10 @@ STYLES = {
     MOMENT_ONLY: ("#78A19A", "v", "-."),
     LAG: ("#AE7828", "d", ":"),
     STATE: ("#9C4636", "s", "-"),
+    LABELS["linear_2"]: ("#7253A3", "^", ":"),
+    LABELS["linear_3"]: ("#C55391", "v", "--"),
+    LABELS["linear_4"]: ("#184A83", "x", "-"),
+    LABELS["softmax_4"]: ("#168257", "+", "-."),
 }
 FILENAMES = ("vix_calendar_3_4", "asian_put_vix_maximum", "asian_put_vix_minimum")
 
@@ -34,7 +38,7 @@ def error_summary(prices):
     table = prices.pivot(index=index, columns="model", values="price")
     outputs = []
     for reference in (RAW_MC, GRID_MC):
-        error = table.reindex(columns=list(LABELS.values())).sub(table[reference], axis=0).abs()
+        error = table.reindex(columns=[v for v in LABELS.values() if v in table]).sub(table[reference], axis=0).abs()
         summary = error.groupby(["generator", "product"], sort=False).mean().reset_index()
         outputs.append(summary.assign(reference=reference))
     return pd.concat(outputs, ignore_index=True)
@@ -66,7 +70,7 @@ def figures(prices, output):
     for (product, (xlabel, ylabel)), filename in zip(CONTRACTS.items(), FILENAMES, strict=True):
         subset = prices[prices["product"] == product]
         generators = subset["generator"].unique()
-        figure = Figure(figsize=(12, 4.1), layout="constrained")
+        figure = Figure(figsize=(12, 4.8), layout="constrained")
         axes = figure.subplots(1, len(generators), sharey=True, squeeze=False)
         figure.suptitle(product, fontsize=15, fontweight="bold")
         for ax, generator in zip(axes[0], generators, strict=True):
