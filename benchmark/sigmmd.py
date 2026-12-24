@@ -63,7 +63,7 @@ class Ball:
         return np.hypot(self.fixed, np.linalg.norm(self.matrix@x-self.target))
 
 
-def solve(eq, rhs, ball, cost=None, radius=None, reference=None):
+def solve(eq, rhs, ball, cost=None, radius=None, reference=None, *, return_dual=False):
     """Minimize the norm, a signed payoff, or squared distance to a reference flow."""
     n = eq.shape[1]
     variable = radius is None
@@ -101,4 +101,8 @@ def solve(eq, rhs, ball, cost=None, radius=None, reference=None):
                   dual_residual=result.r_dual)
     if str(result.status) not in ("Solved", "AlmostSolved") or max(checks.values()) > 1e-7:
         raise RuntimeError(f"{result.status}: {checks}")
-    return x, dict(status=str(result.status), **checks)
+    record = dict(status=str(result.status), **checks)
+    if return_dual:
+        # Last cone coordinates price perturbations of the feature target.
+        return x, record, np.asarray(result.z)[len(rhs)+n+1:]
+    return x, record
