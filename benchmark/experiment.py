@@ -62,7 +62,7 @@ def interval(objective, eq, target):
     return endpoints
 
 
-def run_market(generator, mode, seed, bounds):
+def prepare_market(generator, mode, seed):
     n_train, n_test, steps, vix_nodes = SETTINGS[mode]
     train_seed, test_seed = seed.spawn(2)
     train = simulate(generator, n_train, train_seed, steps)
@@ -79,9 +79,17 @@ def run_market(generator, mode, seed, bounds):
     start = perf_counter()
     flow = PathFlow(blocks, grid)
     calibration.append(dict(step="Common path support", seconds=perf_counter()-start))
-    leaves = grid.decode(flow.leaves)
     grid_test = grid.map(test)
+    return train, test, grid_train, grid_test, flow, target, vanilla, calibration
+
+
+def run_market(generator, mode, seed, bounds):
+    train, test, grid_train, grid_test, flow, target, vanilla, calibration = prepare_market(
+        generator, mode, seed)
+    grid, blocks = flow.grid, flow.blocks
+    leaves = grid.decode(flow.leaves)
     forward = train.v.mean()
+    squared = vix_increment_squared(grid_train.v[:, 1], grid_train.v[:, 2])
 
     start = perf_counter()
     priors = fit_priors(grid_train)
