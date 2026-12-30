@@ -12,7 +12,18 @@ The first row compares stitching, moment projection and transfer, previous VIX a
 
 [Maximum-trigger Asian put](example/research_asian_put_vix_maximum.png) · [Minimum-trigger Asian put](example/research_asian_put_vix_minimum.png) · [Research bounds](example/research_bounds.csv) · [All outputs](example/)
 
-## Reproduce the results
+## Five contracts
+
+All contracts observe VIX on days 30, 60, 90 and 120. Write $V_i$ in decimals. The two fixed-strike lookbacks pay in VIX points.
+
+| Contract | Payoff | Strikes (points) |
+|---|---|---|
+| Maximum call | $(100\max_i V_i-K)^+$ | 16, 20, 24, 28, 32 |
+| Minimum put | $(K-100\min_i V_i)^+$ | 8, 12, 16, 20, 24 |
+
+The calendar call uses the last two fixings. The two Asian puts use a VIX maximum or minimum as a trigger and pay in basis points of SPX notional. The archived [results](example/) cover these original three products. Run the notebook or CLI to generate all five.
+
+## Run the benchmark
 
 Use Python 3.11 or later from the repository root.
 
@@ -21,14 +32,22 @@ python -m pip install -e ".[notebook]"
 python -m unittest discover -s tests
 python -m benchmark --mode quick --bounds all --output results
 python -m benchmark --mode research --bounds all --output research
+python -m benchmark --mode precise --bounds selected --output precise
 ~~~
 
-Open the notebook and set `MODE` to `"quick"` or `"research"` to read either bundled run. Set `RECOMPUTE = True` to regenerate outputs. The CLI accepts `--bounds selected` for one level per payoff or `--bounds off` for point prices only.
+The notebook runs a fresh quick benchmark. Set `MODE = "precise"` for the finest preset. Use `--bounds selected` for one level per product, `all` for all levels or `off` for prices only.
 
 | Setting | Training paths | Test paths | Steps per day | VIX nodes per fixing |
 |---|---:|---:|---:|---:|
 | Quick | 25,000 | 55,000 | 1 | 3 |
 | Research | 100,000 | 200,000 | 2 | 4 |
+| Precise | 200,000 | 400,000 | 4 | 5 |
+
+## Check numerical accuracy
+
+Read `precision.csv` alongside `prices.csv`. The control uses the average of four normalized SPX observations minus one, which has mean zero under the simulated martingale. Its regression coefficient is estimated on training paths. Compare `adjusted_se` with `raw_se` to check variance reduction for each payoff. The charts retain raw prices.
+
+`grid_minus_raw` measures the average change when the same test paths are rounded to the calibration grid. `paired_se` measures uncertainty in that difference. These errors are conditional on training. They exclude time discretization and calibration uncertainty. The precise preset refines time and VIX while keeping the SPX grid fixed. More VIX nodes increase the size of the history LP.
 
 ## Implementation
 
@@ -40,6 +59,7 @@ Open the notebook and set `MODE` to `"quick"` or `"research"` to read either bun
 | [priors.py](benchmark/priors.py) | Full signatures of time, log SPX and VIX, order-3 ridge regression |
 | [laws.py](benchmark/laws.py) | History flows, stitching, moment calibration and Sinkhorn projections |
 | [bounds.py](benchmark/bounds.py) | Exact recombination of equivalent histories for each payoff |
-| [payoffs.py](benchmark/payoffs.py) | Calendar and two Asian puts |
+| [payoffs.py](benchmark/payoffs.py) | Calendar, two Asian puts and two VIX lookbacks |
+| [precision.py](benchmark/precision.py) | Control variate and paired grid errors |
 | [experiment.py](benchmark/experiment.py) | Price bounds, dual checks and comparisons |
 | [report.py](benchmark/report.py) | Figures and error tables |

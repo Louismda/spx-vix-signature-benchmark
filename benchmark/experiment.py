@@ -13,6 +13,7 @@ from .laws import CALIBRATION_TOL, PathFlow, fit_moment, quote_range
 from .market import (QUOTE_STAGE, pair_diagnostics, fit_blocks, make_blocks, make_grid, quotes_from_mc,
                      solve_lp, standard_error)
 from .payoffs import CONTRACTS, payoffs
+from .precision import precision_checks
 from .priors import PRIOR_LABELS, RIDGE, fit_priors, words
 from .signature import WORDS, tensor, vix_increment_squared
 from .simulation import GENERATORS, simulate
@@ -208,6 +209,7 @@ def run_market(generator, mode, seed, bounds):
 
     return {name: pd.DataFrame(records).assign(generator=generator.name)
             for name, records in dict(prices=prices, calibration=calibration, checks=checks,
+                                      precision=list(precision_checks(train, test, grid_test, forward)),
                                       signature_coefficients=coefficients,
                                       pairs=list(pair_diagnostics(blocks, grid, grid_train, grid_test)),
                                       signatures=signatures, dimensions=dimensions, vanilla=vanilla,
