@@ -113,9 +113,11 @@ def simulate_heston(g,n,seed,steps_per_day):
     df = 4*g.kappa*g.long_variance/sq
     a = g.rho*g.kappa/g.vol_of_vol-.5*g.rho**2
     b = g.rho/g.vol_of_vol+a*.5*dt
-    mgf = 1-2*c*b
-    if mgf <= 0:
+    # log1p retains precision when a short time step makes the factor close to one.
+    correction = 2 * c * b
+    if correction >= 1:
         raise ValueError("Heston compensator does not exist on this time mesh.")
+    log_factor = np.log1p(-correction)
     average_decay = -np.expm1(-g.kappa*TENOR)/(g.kappa*TENOR)
     rng = np.random.default_rng(seed)
     q = np.full(n,V0**2)
@@ -128,7 +130,7 @@ def simulate_heston(g,n,seed,steps_per_day):
         integrated = .5*dt*(q+next_q)
         correlated = g.rho/g.vol_of_vol*(next_q-q-g.kappa*g.long_variance*dt+g.kappa*integrated)
         log_moment = (-g.rho/g.vol_of_vol*(q+g.kappa*g.long_variance*dt)+a*.5*dt*q
-                      -.5*df*np.log(mgf)+noncentrality*c*b/mgf)
+                      - .5 * df * log_factor + noncentrality * c * b / (1 - correction))
         log_s += (correlated-.5*integrated+np.sqrt((1-g.rho**2)*integrated)*rng.standard_normal(n)
                   -log_moment)
         q = next_q

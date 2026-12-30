@@ -12,19 +12,22 @@ from .bounds import compress
 from .laws import CALIBRATION_TOL, PathFlow, fit_moment, quote_range
 from .market import (QUOTE_STAGE, pair_diagnostics, fit_blocks, make_blocks, make_grid, quotes_from_mc,
                      solve_lp, standard_error)
-from .payoffs import payoffs
+from .payoffs import CONTRACTS, payoffs
 from .priors import PRIOR_LABELS, RIDGE, fit_priors, words
 from .signature import WORDS, tensor, vix_increment_squared
 from .simulation import GENERATORS, simulate
 
-SETTINGS = {"quick": (25_000, 55_000, 1, 3), "research": (100_000, 200_000, 2, 4)}
+# Training paths, independent pricing paths, steps per day, VIX bins per date.
+SETTINGS = {
+    "quick": (25_000, 55_000, 1, 3),
+    "research": (100_000, 200_000, 2, 4),
+    "precise": (200_000, 400_000, 4, 5),
+}
 LABELS = {"stitching": "Guyon stitching / own Markovization",
           "moment_only": "Level-2 moment only",
           "signature_moment": "Level-2 moment + transfer",
           "lag": "Previous VIX",
           "signature_state": "Level-2 state", **PRIOR_LABELS}
-INTERVAL_LEVEL = {"VIX calendar 3–4": 0., "Asian put / VIX maximum": 1.2,
-                  "Asian put / VIX minimum": .9}
 
 
 def verify_blocks(flow, mass):
@@ -62,7 +65,8 @@ def interval(objective, eq, target):
     return endpoints
 
 
-def run_market(generator, mode, seed, bounds):
+def prepare_market(generator, mode, seed):
+    """Only training observations determine the grid, quotes and monthly blocks."""
     n_train, n_test, steps, vix_nodes = SETTINGS[mode]
     train_seed, test_seed = seed.spawn(2)
     train = simulate(generator, n_train, train_seed, steps)
@@ -79,10 +83,12 @@ def run_market(generator, mode, seed, bounds):
     start = perf_counter()
     flow = PathFlow(blocks, grid)
     calibration.append(dict(step="Common path support", seconds=perf_counter()-start))
-    leaves = grid.decode(flow.leaves)
     grid_test = grid.map(test)
-    forward = train.v.mean()
+    return train, test, grid_train, grid_test, flow, target, vanilla, calibration
 
+
+def fit_laws(flow, grid_train, target, calibration):
+    """Fit the six ways of connecting the same monthly blocks."""
     start = perf_counter()
     priors = fit_priors(grid_train)
     calibration.append(dict(step="Fit signature prior", seconds=perf_counter()-start))
@@ -104,7 +110,46 @@ def run_market(generator, mode, seed, bounds):
         else:
             policies[method] = flow.law(method)
         calibration.append(dict(step=LABELS[method], seconds=perf_counter()-start))
+    return policies, coefficients, dependence
 
+
+def price_bounds(flow, leaves, forward, bounds, target, final_target, feasible, final_feasible):
+    """Compare fixed blocks, one observed moment and two observed moments."""
+    if not bounds:
+        return []
+    bounds_table = []
+    eq, rhs = flow.equalities()
+    quote_vector = flow.increment_moment()
+    final_vector = flow.increment_moment(QUOTE_STAGE + 1)
+    for product, level, cash, _ in payoffs(leaves, forward):
+        if bounds == "selected" and level != CONTRACTS[product].selected:
+            continue
+        reduced, totals, (cost, q23, q34) = compress(
+            flow, eq, rhs, flow.objective(cash), quote_vector, final_vector)
+        constrained = sparse.vstack([reduced, sparse.csr_matrix(q23)], format="csr")
+        diagnostic = sparse.vstack([constrained, sparse.csr_matrix(q34)], format="csr")
+        lo, hi = interval(cost, reduced, totals)
+        low_moment, high_moment = interval(cost, constrained, np.r_[totals, target]) if feasible else (
+            np.nan, np.nan)
+        diag_lo, diag_hi = np.nan, np.nan
+        if feasible and final_feasible:
+            diag_lo, diag_hi = interval(cost, diagnostic, np.r_[totals, target, final_target])
+        bounds_table.append(dict(product=product, level=level, lower=lo, upper=hi,
+                                 moment_lower=low_moment, moment_upper=high_moment,
+                                 diagnostic_lower=diag_lo, diagnostic_upper=diag_hi))
+    return bounds_table
+
+
+def run_market(generator, mode, seed, bounds):
+    train, test, grid_train, grid_test, flow, target, vanilla, calibration = prepare_market(
+        generator, mode, seed
+    )
+    grid, blocks = flow.grid, flow.blocks
+    leaves = grid.decode(flow.leaves)
+    forward = train.v.mean()
+    squared = vix_increment_squared(grid_train.v[:, 1], grid_train.v[:, 2])
+
+    policies, coefficients, dependence = fit_laws(flow, grid_train, target, calibration)
     prices = record_payoffs("Monte Carlo", test, forward)
     prices += record_payoffs("Monte Carlo on grid", grid_test, forward)
     quote_vector = flow.increment_moment()
@@ -158,27 +203,8 @@ def run_market(generator, mode, seed, bounds):
     dependence.update(paths=len(flow.leaves), flow_variables=flow.n,
                       diagnostic_34_lower=final_lo, diagnostic_34_upper=final_hi,
                       diagnostic_34_target=final_target)
-    bounds_table = []
-    if bounds:
-        eq, rhs = flow.equalities()
-        feasible = policies["moment_only"] is not None
-        final_vector = flow.increment_moment(next_stage)
-        for product, level, cash, _ in payoffs(leaves, forward):
-            if bounds == "selected" and level != INTERVAL_LEVEL[product]:
-                continue
-            reduced, totals, (cost, q23, q34) = compress(
-                flow, eq, rhs, flow.objective(cash), quote_vector, final_vector)
-            constrained = sparse.vstack([reduced, sparse.csr_matrix(q23)], format="csr")
-            diagnostic = sparse.vstack([constrained, sparse.csr_matrix(q34)], format="csr")
-            lo, hi = interval(cost, reduced, totals)
-            low_moment, high_moment = interval(cost, constrained, np.r_[totals, target]) if feasible else (
-                np.nan, np.nan)
-            diag_lo, diag_hi = np.nan, np.nan
-            if feasible and final_feasible:
-                diag_lo, diag_hi = interval(cost, diagnostic, np.r_[totals, target, final_target])
-            bounds_table.append(dict(product=product, level=level, lower=lo, upper=hi,
-                                     moment_lower=low_moment, moment_upper=high_moment,
-                                     diagnostic_lower=diag_lo, diagnostic_upper=diag_hi))
+    bounds_table = price_bounds(flow, leaves, forward, bounds, target, final_target,
+                                policies["moment_only"] is not None, final_feasible)
 
     return {name: pd.DataFrame(records).assign(generator=generator.name)
             for name, records in dict(prices=prices, calibration=calibration, checks=checks,

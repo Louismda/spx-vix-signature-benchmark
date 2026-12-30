@@ -1,31 +1,53 @@
-"""Exotic cashflows in their quoted units, at zero rates."""
+"""Four monthly observations, zero rates. VIX is stored as a decimal."""
+
+from dataclasses import dataclass
 
 import numpy as np
 
-CALENDAR_STRIKES = (-4., -2., 0., 2., 4., 6.)
-MAX_LEVELS = (1.00, 1.10, 1.20, 1.30, 1.40)
-MIN_LEVELS = (.70, .80, .90, 1.00, 1.10)
-CONTRACTS = {"VIX calendar 3–4": ("Strike (VIX points)", "Price (VIX points)"),
-             "Asian put / VIX maximum": ("Threshold / mean VIX forward", "Price (bp of SPX notional)"),
-             "Asian put / VIX minimum": ("Threshold / mean VIX forward", "Price (bp of SPX notional)")}
+
+@dataclass(frozen=True)
+class Contract:
+    levels: tuple
+    selected: float  # Single level used by --bounds selected.
+    filename: str
+    xlabel: str = "Strike (VIX points)"
+    ylabel: str = "Price (VIX points)"
+
+
+CALENDAR = "VIX calendar 3–4"
+ASIAN_MAX = "Asian put / VIX maximum"
+ASIAN_MIN = "Asian put / VIX minimum"
+MAX_CALL = "VIX maximum call"
+MIN_PUT = "VIX minimum put"
+
+BARRIER = "Threshold / mean VIX forward"
+BASIS_POINTS = "Price (bp of SPX notional)"
+CONTRACTS = {
+    CALENDAR: Contract((-4, -2, 0, 2, 4, 6), 0, "vix_calendar_3_4"),
+    ASIAN_MAX: Contract((1., 1.1, 1.2, 1.3, 1.4), 1.2, "asian_put_vix_maximum", BARRIER, BASIS_POINTS),
+    ASIAN_MIN: Contract((.7, .8, .9, 1., 1.1), .9, "asian_put_vix_minimum", BARRIER, BASIS_POINTS),
+    MAX_CALL: Contract((16, 20, 24, 28, 32), 24, "vix_maximum_call"),
+    MIN_PUT: Contract((8, 12, 16, 20, 24), 16, "vix_minimum_put"),
+}
 
 
 def payoffs(paths, forward):
-    """Yield the payoff and trigger for each contract and level.
+    """Yield product, level, cash and event indicator for each path."""
+    high = paths.v.max(axis=1)
+    low = paths.v.min(axis=1)
+    average = paths.x[:, :4].mean(axis=1)
+    asian_put = 10_000 * np.maximum(1 - average, 0)
 
-    VIX is monitored at all four fixings. The Asian average uses the four
-    contemporaneous SPX observations. Asian strike and initial SPX are one.
-    """
-    spread = 100.*(paths.v[:, 3]-paths.v[:, 2])
-    for strike in CALENDAR_STRIKES:
-        cash = np.maximum(spread-strike, 0.)
-        yield "VIX calendar 3–4", strike, cash, cash > 0
+    # A barrier event can occur even when the Asian put expires worthless.
+    for name, extreme in ((ASIAN_MAX, high), (ASIAN_MIN, low)):
+        for barrier in CONTRACTS[name].levels:
+            hit = extreme >= barrier * forward
+            yield name, barrier, asian_put * hit, hit
 
-    put = 1e4*np.maximum(1.-paths.x[:, :4].mean(axis=1), 0.)
-    for name, levels, summary in (
-        ("Asian put / VIX maximum", MAX_LEVELS, paths.v.max(axis=1)),
-        ("Asian put / VIX minimum", MIN_LEVELS, paths.v.min(axis=1)),
-    ):
-        for threshold in levels:
-            hit = summary >= threshold*forward
-            yield name, threshold, put*hit, hit
+    # For vanilla and lookback options the event is positive intrinsic value.
+    spread = paths.v[:, 3] - paths.v[:, 2]
+    for name, underlying, sign in ((CALENDAR, spread, 1), (MAX_CALL, high, 1), (MIN_PUT, low, -1)):
+        points = 100 * underlying
+        for strike in CONTRACTS[name].levels:
+            cash = np.maximum(sign * (points - strike), 0)
+            yield name, strike, cash, cash > 0

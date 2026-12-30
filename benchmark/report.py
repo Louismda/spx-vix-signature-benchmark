@@ -27,7 +27,7 @@ STYLES = {
     STATE: ("#9C4636", "s", "-"),
     LABELS["signature_prior"]: ("#0067be", "D", "-"),
 }
-FILENAMES = ("vix_calendar_3_4", "asian_put_vix_maximum", "asian_put_vix_minimum")
+FILENAMES = tuple(contract.filename for contract in CONTRACTS.values())
 
 
 def error_summary(prices):
@@ -72,8 +72,12 @@ def figures(prices, output, bounds=None):
     ]
     short = {STITCH: "Stitching", MOMENT_ONLY: "Moment only", MOMENT: "Transfer",
              LAG: "Previous VIX", STATE: "Signed area", RAW_MC: "MC", GRID_MC: "Gridded MC"}
-    for (product, (xlabel, ylabel)), filename in zip(CONTRACTS.items(), FILENAMES, strict=True):
+    for product, contract in CONTRACTS.items():
+        xlabel, ylabel = contract.xlabel, contract.ylabel
+        filename = contract.filename
         subset = prices[prices["product"] == product]
+        if subset.empty:
+            continue  # Older bundled examples contain only three products.
         generators = subset["generator"].unique()
         figure = Figure(figsize=(13, 10.6 if with_bounds else 7.4))
         axes = figure.subplots(2+int(with_bounds), len(generators), sharey="row", squeeze=False)

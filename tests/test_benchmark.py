@@ -50,6 +50,16 @@ class BenchmarkTests(unittest.TestCase):
         expected = [[.5*(dx0+dx1)**2, dx0*dv, dx1*dv, .5*dv**2]]
         np.testing.assert_allclose(tensor(paths), expected)
 
+    def test_lookbacks_use_all_fixings_in_vix_points(self):
+        # Identical endpoints, different interior extremes.
+        paths = Paths(np.ones((2, 5)), np.array([[.20, .31, .11, .20], [.20] * 4]))
+        values = {(name, level): (cash, hit) for name, level, cash, hit in payoffs(paths, .20)}
+        for name, strike, expected in (("VIX maximum call", 24, 7), ("VIX minimum put", 16, 5)):
+            cash, hit = values[name, strike]
+            np.testing.assert_allclose(cash, [expected, 0])
+            np.testing.assert_array_equal(hit, [True, False])
+            np.testing.assert_array_equal(values[name, 20][1], [True, False])
+
     def test_payoff_signs_units_and_barriers(self):
         paths = Paths(np.array([[.9, .9, .9, .9, 1.]]), np.array([[.16, .21, .22, .27]]))
         values = {(name, level): (cash[0], hit[0]) for name, level, cash, hit in payoffs(paths, .20)}
