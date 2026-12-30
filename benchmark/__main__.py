@@ -1,22 +1,15 @@
-"""Command-line entry point for the benchmark."""
+"""Export numerical tables for the results page on the analysis branch."""
+from .experiment import run, LABELS
+from .payoffs import CONTRACTS
+from .simulation import GENERATORS
 
-import argparse
-
-from .experiment import SETTINGS, run
-from .report import figures
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=tuple(SETTINGS), default="quick")
-    parser.add_argument("--bounds", choices=("selected", "all", "off"), default="selected")
-    parser.add_argument("--seed", type=int, default=94732)
-    parser.add_argument("--output", default="results")
-    arguments = parser.parse_args()
-    tables = run(arguments.mode, None if arguments.bounds == "off" else arguments.bounds,
-                 arguments.output, arguments.seed)
-    figures(tables["prices"], arguments.output, tables["bounds"])
-
-
-if __name__ == "__main__":
-    main()
+for mode in ("quick", "research"):
+    data = run(mode, "selected", mode)
+    keys = ["generator", "product", "level"]
+    models = ["Monte Carlo", "Monte Carlo on grid", *LABELS.values()]
+    prices = data["prices"].pivot(index=keys, columns="model", values="price")[models]
+    precision = data["precision"].set_index(keys).drop(columns=["raw_price", "control_beta"])
+    bounds = data["bounds"].set_index(keys)
+    table = prices.join(precision).join(bounds).reset_index()
+    for line in table.to_csv(index=False, float_format="%.8f").splitlines():
+        print("HYBRID_" + mode + "|" + line, flush=True)
