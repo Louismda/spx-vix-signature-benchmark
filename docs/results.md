@@ -1,73 +1,76 @@
-# Pricing and bounds
+# Pricing and bounds for five SPX–VIX hybrids
 
-All tables use seed 94732. The reported errors are mean absolute errors across the six strikes or five barriers relative to independent raw Monte Carlo. The CSVs also report errors against the same test observations mapped to the training grid. The two runs change sample sizes, time mesh and grid together.
+[Payoff definitions](../README.md#five-hybrid-spxvix-contracts) · [Monthly calibration](methods.md) · [Quick data](../example/hybrid/quick.csv) · [Research data](../example/hybrid/research.csv)
 
-## Effect of the monthly block correction
+**The choice of reference changes the ranking.** In research mode, moment-only calibration has the lowest mean absolute error against raw Monte Carlo (36.86 bp). Against the same paths mapped to the training grid, transfer leads (13.49 bp). The signature prior performs best on the minimum-VIX call against raw Monte Carlo, but has the largest error on the weighted put.
 
-The previous secondary objective favored independence of VIX and each SPX endpoint. The replacement uses [training pair frequencies and conditional SPX levels](methods.md). This adds information beyond vanilla options. The comparison below keeps the order-3 Signature prior, generator, seed and grid settings unchanged. Prices are basis points of notional for the minimum-trigger Asian put at 0.90 in research mode.
+## Pricing errors
 
-| Generator | [Previous fit](https://github.com/Louismda/spx-vix-signature-benchmark/blob/2fce403fe54339ec3b686571b15ea034752e302e/example/research_prices.csv) | Updated fit | Gridded test | Raw test |
-|---|---:|---:|---:|---:|
-| Heston | 71.93 | 175.03 | 194.28 | 223.70 |
-| Volterra–Stein–Stein | 55.66 | 178.13 | 184.74 | 208.51 |
-| Rough Bergomi | 61.26 | 124.53 | 144.56 | 168.31 |
+Each entry is a mean absolute error in basis points of initial SPX notional. Each run gives equal weight to 75 prices across five products, five levels and three generators. Bold marks the lowest error in each row.
 
-Under Heston the fitted trigger probability is 29.37% versus 29.82% on the test grid. The mean put payoff conditional on triggering rose from 243.25 to 595.97 bp, compared with 651.42 bp on the grid. The first fixing still exhibits weak dependence. Fitted contemporaneous correlations are −0.278, −0.711, −0.655 and −0.577 against −0.629, −0.631, −0.625 and −0.615 on the independent test grid.
+| Run and reference | Stitching | Moment only | Transfer | Previous VIX | Signed area | Signature prior |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Quick · raw | 47.78 | 46.20 | 45.18 | 45.69 | 46.21 | **44.83** |
+| Quick · grid | 29.82 | 25.35 | 15.19 | 21.12 | 21.25 | **14.02** |
+| Research · raw | 37.63 | **36.86** | 38.20 | 37.17 | 37.74 | 39.96 |
+| Research · grid | 30.40 | 24.81 | **13.49** | 19.85 | 19.75 | 14.67 |
 
-## VIX calendar 3–4
+### Research errors by product against raw Monte Carlo
 
-![Research calendar](../example/research_vix_calendar_3_4.png)
+| Contract | Stitching | Moment only | Transfer | Previous VIX | Signed area | Signature prior |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Asian put | 18.94 | **18.57** | 22.29 | 20.03 | 20.43 | 29.30 |
+| Lookback put | 46.05 | 43.22 | 44.15 | **42.20** | 42.44 | 46.83 |
+| Weighted put | **63.16** | 68.34 | 86.19 | 75.45 | 76.37 | 90.46 |
+| SPX call | 43.96 | 37.47 | 19.60 | 30.60 | 31.86 | **13.74** |
+| Double lookback | **16.05** | 16.71 | 18.76 | 17.54 | 17.62 | 19.49 |
 
-Research errors in VIX points are shown below. Stitching and moment-only agree because the last VIX transition and the joint law of VIX 3 and SPX 4 are unchanged. Transfer carries the multiplier from 2–3 to 3–4. The Signature prior observes the 3–4 transition in the training sample, so the two experiments use different information.
+The maximum VIX triggers the Asian and lookback puts and scales the weighted put. The call requires all four VIX observations to exceed the barrier. The double lookback multiplies the SPX lookback loss by the VIX excess in decimal units. Each row averages 15 prices.
 
-| Generator | Stitching | Transfer | Area | Signature prior |
-|---|---:|---:|---:|---:|
-| Heston | 0.959 | 0.156 | 0.636 | 0.117 |
-| Rough Bergomi | 0.904 | 0.118 | 0.307 | 0.137 |
-| Volterra–Stein–Stein | 1.140 | 0.193 | 0.566 | 0.100 |
+![Research price curves for five hybrids under Heston, Volterra–Stein–Stein and rough Bergomi](../example/hybrid/research.svg)
 
-The **Signature prior** uses order-3 linear regression. Its calendar error is lower than the signed-area baseline in all three markets. The comparison also changes the interpolation, channels and training information.
+The chart compares two fitted laws with both Monte Carlo references. The signature prior learns from joint training histories through the fourth fixing. Transfer reuses a multiplier calibrated to the squared VIX spread between fixings 2 and 3. These methods use different information.
 
-### Zero-strike calendar intervals
+## Research prices and bounds
 
-The 2–3 quote alone leaves every calendar interval unchanged. The last column measures the reduction in width after imposing both quotes relative to fixed blocks alone. This diagnostic uses extra information specific to the priced window.
+All prices and intervals below are in bp. The level is the SPX strike divided by initial spot for the weighted put. For the other products it is the barrier divided by the mean training VIX forward. VSS denotes Volterra–Stein–Stein and rBergomi denotes rough Bergomi.
 
-| Run | Generator | Blocks or blocks + 2–3 | Both moments | Reduction |
-|---|---|---:|---:|---:|
-| Quick | Heston | [0.558, 3.804] | [1.023, 1.773] | 76.9% |
-| Quick | Volterra–Stein–Stein | [0.634, 4.606] | [1.199, 2.243] | 73.7% |
-| Quick | Rough Bergomi | [0.588, 4.485] | [1.308, 2.380] | 72.5% |
-| Research | Heston | [0.639, 3.922] | [0.892, 1.980] | 66.8% |
-| Research | Volterra–Stein–Stein | [0.525, 4.725] | [1.094, 2.473] | 67.2% |
-| Research | Rough Bergomi | [0.399, 4.458] | [1.156, 2.558] | 65.5% |
+| Contract | Model | Level | Raw MC | Grid MC | Signature prior | Fixed blocks | + 2–3 | + 2–3 and 3–4 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Asian put | Heston | 1.20 | 263.51 | 245.74 | 217.78 | [171.48, 290.42] | [171.49, 290.42] | [171.49, 290.42] |
+| Asian put | VSS | 1.20 | 273.15 | 246.04 | 219.45 | [156.83, 290.59] | [156.83, 290.59] | [156.83, 290.59] |
+| Asian put | rBergomi | 1.20 | 249.65 | 235.04 | 204.07 | [146.82, 278.85] | [146.82, 278.81] | [146.82, 278.81] |
+| Lookback put | Heston | 1.20 | 510.59 | 461.39 | 431.93 | [337.74, 573.50] | [337.74, 573.10] | [337.74, 573.10] |
+| Lookback put | VSS | 1.20 | 534.46 | 465.55 | 443.63 | [322.79, 589.36] | [322.79, 588.36] | [322.79, 588.05] |
+| Lookback put | rBergomi | 1.20 | 480.52 | 445.95 | 434.91 | [330.37, 593.28] | [330.37, 593.03] | [330.37, 592.93] |
+| Weighted put | Heston | 1.00 | 635.45 | 538.31 | 576.52 | [544.75, 609.98] | [544.75, 609.98] | [544.75, 609.12] |
+| Weighted put | VSS | 1.00 | 656.32 | 541.14 | 582.85 | [536.44, 617.63] | [536.44, 617.63] | [536.44, 617.60] |
+| Weighted put | rBergomi | 1.00 | 686.77 | 528.71 | 561.99 | [513.34, 601.95] | [513.34, 601.91] | [513.34, 601.91] |
+| SPX call | Heston | 0.90 | 57.05 | 41.37 | 42.87 | [0.00, 87.49] | [0.00, 87.49] | [0.00, 87.49] |
+| SPX call | VSS | 0.90 | 59.09 | 47.58 | 55.61 | [0.00, 108.25] | [0.00, 108.25] | [0.00, 108.25] |
+| SPX call | rBergomi | 0.90 | 54.00 | 44.94 | 49.77 | [0.00, 122.32] | [0.00, 122.32] | [0.00, 122.32] |
+| Double lookback | Heston | 1.20 | 34.84 | 23.05 | 22.15 | [18.10, 28.85] | [18.10, 28.82] | [18.10, 28.36] |
+| Double lookback | VSS | 1.20 | 45.72 | 29.51 | 28.64 | [21.53, 37.75] | [21.53, 37.66] | [21.53, 37.45] |
+| Double lookback | rBergomi | 1.20 | 58.34 | 31.05 | 31.01 | [24.22, 41.47] | [24.22, 41.28] | [24.22, 40.98] |
 
-## SPX Asian puts
+The intervals optimize each payoff over laws that preserve the fitted monthly blocks and conditional SPX transitions. The next two columns add the 2–3 squared VIX spread moment and then the 3–4 moment. The latter is a diagnostic. Adding both moments reduces the interval width by less than **1.32 bp** across these 15 cases.
 
-The maximum trigger needs one VIX observation above or at the barrier. The minimum trigger requires all four. In the research run stitching has the smallest maximum-trigger error in all three markets. The Signature prior improves on stitching for the minimum trigger, but errors remain large. At the minimum barrier 0.90 the research fixed-block interval contains the gridded test price in all three markets. At 1.10 the gridded Heston test price still exceeds the upper bound.
+**Nine of 15 raw prices and 14 of 15 gridded prices lie inside the fixed-block intervals.** The raw weighted puts and double lookbacks exceed the upper bounds under all three generators. The gridded Heston weighted put lies below its lower bound. The intervals measure feasible prices conditional on calibration. They have no statistical coverage guarantee. Mapping test paths to the grid does not enforce the fitted blocks.
 
-![Maximum trigger, research](../example/research_asian_put_vix_maximum.png)
+### How much does the grid matter?
 
-![Minimum trigger, research](../example/research_asian_put_vix_minimum.png)
+For the at-the-money weighted put under rough Bergomi, the raw price is 686.77 bp and the gridded price is 528.71 bp. The paired change is **−158.06 bp** with a standard error of 1.88 bp. The signature prior gives 561.99 bp. It overprices the gridded reference and underprices the raw reference.
 
-The bottom panels compare the same three sets of admissible laws at every level. The original simulation need not share the LP-selected blocks or conditional SPX kernels. Even gridded Monte Carlo can fall outside those bounds. A learned prior is required to preserve the blocks, while the moment-only and transfer forecasts must also match the 2–3 quote.
+The SPX control variate reduces the estimated standard error for all 75 research prices. In the example above it falls from 3.63 to 2.51 bp. The rankings use unadjusted prices. Standard errors condition on the training sample and exclude time discretization and calibration uncertainty.
 
-## Data
+## Reproduction
 
-| Output | Quick | Research |
-|---|---|---|
-| SPX–VIX pairs | [csv](../example/pairs.csv) | [csv](../example/research_pairs.csv) |
-| prices | [csv](../example/prices.csv) | [csv](../example/research_prices.csv) |
-| price errors | [csv](../example/price_errors.csv) | [csv](../example/research_price_errors.csv) |
-| bounds | [csv](../example/bounds.csv) | [csv](../example/research_bounds.csv) |
-| checks | [csv](../example/checks.csv) | [csv](../example/research_checks.csv) |
-| dimensions | [csv](../example/dimensions.csv) | [csv](../example/research_dimensions.csv) |
-| dependence | [csv](../example/dependence.csv) | [csv](../example/research_dependence.csv) |
-| signature coefficients | [csv](../example/signature_coefficients.csv) | [csv](../example/research_signature_coefficients.csv) |
-| asian memory | [csv](../example/asian_memory.csv) | [csv](../example/research_asian_memory.csv) |
-| signatures | [csv](../example/signatures.csv) | [csv](../example/research_signatures.csv) |
-| vanilla | [csv](../example/vanilla.csv) | [csv](../example/research_vanilla.csv) |
-| calibration | [csv](../example/calibration.csv) | [csv](../example/research_calibration.csv) |
-| settings | [json](../example/settings.json) | [json](../example/research_settings.json) |
-| vix calendar 3 4 | [png](../example/vix_calendar_3_4.png) | [png](../example/research_vix_calendar_3_4.png) |
-| asian put vix maximum | [png](../example/asian_put_vix_maximum.png) | [png](../example/research_asian_put_vix_maximum.png) |
-| asian put vix minimum | [png](../example/asian_put_vix_minimum.png) | [png](../example/research_asian_put_vix_minimum.png) |
+Both runs use seed 94732 and independent training and test samples. Quick uses 25,000 training paths, 55,000 test paths, one step per day and three VIX nodes per fixing. Research uses 100,000 training paths, 200,000 test paths, two steps per day and four nodes. Several settings change together, so the comparison cannot isolate the effect of a finer VIX grid.
+
+```sh
+python -m pip install .
+python -m benchmark --mode quick --bounds selected --seed 94732 --output quick
+python -m benchmark --mode research --bounds selected --seed 94732 --output research
+```
+
+The two linked CSVs combine prices, precision diagnostics and bounds by generator, product and level from the [benchmark run](https://github.com/Louismda/spx-vix-signature-benchmark/actions/runs/52768102015). Blank bounds indicate levels skipped by `--bounds selected`. Use `--bounds all` for all levels.

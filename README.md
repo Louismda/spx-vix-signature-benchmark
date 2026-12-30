@@ -1,6 +1,6 @@
 # SPX–VIX calibration with path signatures
 
-[Methods](docs/methods.md) · [Notebook](Benchmark.ipynb) · [Archived results](docs/results.md)
+[Methods](docs/methods.md) · [Notebook](Benchmark.ipynb) · [Hybrid results](docs/results.md)
 
 How much can monthly SPX–VIX blocks tell us about a payoff spanning several months? This benchmark compares six ways to connect the same four blocks. Heston, Volterra–Stein–Stein and rough Bergomi generate independent training and test samples.
 
@@ -20,7 +20,7 @@ Both indices are observed on days 30, 60, 90 and 120. The options expire on day 
 
 Prices are in basis points of SPX notional. The weighted put varies $K$ from 0.90 to 1.10. All other contracts use $K=1$. The barrier $B$ equals the level times the mean of the four training VIX forwards. High levels range from 1.0 to 1.4 and low levels from 0.7 to 1.1. All triggers are strict. For the double lookback, a VIX excess of six points contributes a factor of 0.06.
 
-The [archived examples](example/) cover the previous product set. Run the notebook or CLI to generate the five hybrid price curves and their bounds.
+See [hybrid prices and bounds](docs/results.md) for both runs. The [hybrid tables](example/hybrid/) contain the current results. Other files in `example/` cover the earlier products.
 
 ## Run the benchmark
 
