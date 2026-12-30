@@ -44,9 +44,8 @@ def error_summary(prices):
 
 def memory_summary(prices):
     """Symmetric trigger/payoff decomposition of state minus its own Markovization."""
-    asian = prices[prices["product"].str.startswith("Asian")]
     index = ["generator", "product", "level"]
-    table = asian.pivot(index=index, columns="model", values=["price", "probability",
+    table = prices.pivot(index=index, columns="model", values=["price", "probability",
                                                                "conditional_payoff"])
     p0, p1 = table["probability"][STITCH], table["probability"][STATE]
     a0, a1 = table["conditional_payoff"][STITCH], table["conditional_payoff"][STATE]
@@ -77,7 +76,7 @@ def figures(prices, output, bounds=None):
         filename = contract.filename
         subset = prices[prices["product"] == product]
         if subset.empty:
-            continue  # Older bundled examples contain only three products.
+            continue
         generators = subset["generator"].unique()
         figure = Figure(figsize=(13, 10.6 if with_bounds else 7.4))
         axes = figure.subplots(2+int(with_bounds), len(generators), sharey="row", squeeze=False)
@@ -122,7 +121,7 @@ def figures(prices, output, bounds=None):
                           ncols=len(handles), columnspacing=1.15, frameon=False, fontsize=9)
         figure.savefig(directory/f"{filename}.png", dpi=150)
     error_summary(prices).to_csv(directory/"price_errors.csv", index=False)
-    memory_summary(prices).to_csv(directory/"asian_memory.csv", index=False)
+    memory_summary(prices).to_csv(directory/"hybrid_memory.csv", index=False)
 
 
 def width_summary(bounds):

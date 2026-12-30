@@ -50,27 +50,23 @@ class BenchmarkTests(unittest.TestCase):
         expected = [[.5*(dx0+dx1)**2, dx0*dv, dx1*dv, .5*dv**2]]
         np.testing.assert_allclose(tensor(paths), expected)
 
-    def test_lookbacks_use_all_fixings_in_vix_points(self):
-        # Identical endpoints, different interior extremes.
-        paths = Paths(np.ones((2, 5)), np.array([[.20, .31, .11, .20], [.20] * 4]))
-        values = {(name, level): (cash, hit) for name, level, cash, hit in payoffs(paths, .20)}
-        for name, strike, expected in (("VIX maximum call", 24, 7), ("VIX minimum put", 16, 5)):
-            cash, hit = values[name, strike]
-            np.testing.assert_allclose(cash, [expected, 0])
-            np.testing.assert_array_equal(hit, [True, False])
-            np.testing.assert_array_equal(values[name, 20][1], [True, False])
+    def test_five_hybrids(self):
+        # The last SPX observation should not enter any option.
+        paths = Paths(np.array([[1., .8, 1., .9, .1], [1., 1., 1., 1.1, .1]]),
+                      np.array([[.2, .30, .21, .22], [.2, .3, .21, .22]]))
+        values = {(name, level): cash for name, level, cash, _ in payoffs(paths, .20)}
+        self.assertEqual(len(values), 25)
+        np.testing.assert_allclose(values["Asian put / VIX maximum", 1.2], [750, 0])
+        np.testing.assert_allclose(values["Lookback put / VIX maximum", 1.2], [2000, 0])
+        np.testing.assert_allclose(values["SPX put weighted by maximum VIX", 1.], [1500, 0])
+        np.testing.assert_allclose(values["SPX call / VIX minimum", .9], [0, 1000])
+        np.testing.assert_allclose(values["SPX–VIX double lookback", 1.2], [120, 0])
 
-    def test_payoff_signs_units_and_barriers(self):
-        paths = Paths(np.array([[.9, .9, .9, .9, 1.]]), np.array([[.16, .21, .22, .27]]))
-        values = {(name, level): (cash[0], hit[0]) for name, level, cash, hit in payoffs(paths, .20)}
-        self.assertAlmostEqual(values["VIX calendar 3–4", 2.][0], 3.)
-        self.assertAlmostEqual(values["Asian put / VIX maximum", 1.20][0], 1_000.)
-        self.assertAlmostEqual(values["Asian put / VIX minimum", .90][0], 0.)
-        # Use the exact computed barrier to test inclusion at equality.
-        equal = Paths(paths.x, np.array([[.20, .21, .22, .27]]))
-        minimum = [cash[0] for name, level, cash, _ in payoffs(equal, .25)
-                   if name == "Asian put / VIX minimum" and level == .80]
-        self.assertAlmostEqual(minimum[0], 1_000.)
+    def test_strict_barriers(self):
+        paths = Paths(np.array([[.8, .9, .9, 1.1, 1.]]), np.full((1, 4), .20))
+        events = [hit[0] for name, level, _, hit in payoffs(paths, .20)
+                  if level == 1 and name != "SPX put weighted by maximum VIX"]
+        self.assertEqual(events, [False] * 4)
 
 
 if __name__ == "__main__":

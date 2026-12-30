@@ -1,27 +1,26 @@
 # SPX–VIX calibration with path signatures
 
-[Methods](docs/methods.md) · [Notebook](Benchmark.ipynb) · [Results and bounds](docs/results.md)
+[Methods](docs/methods.md) · [Notebook](Benchmark.ipynb) · [Archived results](docs/results.md)
 
 How much can monthly SPX–VIX blocks tell us about a payoff spanning several months? This benchmark compares six ways to connect the same four blocks. Heston, Volterra–Stein–Stein and rough Bergomi generate independent training and test samples.
 
-**Monthly SPX–VIX dependence.** All methods use the same synthetic training pair distributions to select monthly blocks. This requires information beyond vanilla prices. For the Heston minimum-trigger Asian put at 0.90 in research mode, the Signature prior gives 175.03 bp against 194.28 bp on the test grid. The fixed-block interval is [90.63, 235.03] bp. [Inspect the fitted correlations](example/research_pairs.csv).
+**Monthly SPX–VIX dependence.** All methods use the same synthetic training pair distributions to select monthly blocks. This requires information beyond vanilla prices. 
 
-![Research calendar prices, Signature prior and bounds](example/research_vix_calendar_3_4.png)
+## Five hybrid SPX–VIX contracts
 
-The first row compares stitching, moment projection and transfer, previous VIX and signed area. The second row shows the **Signature prior** in blue diamonds. It uses linear regression on the order-3 signature and observes joint training histories including the 3–4 transition. Transfer fits its multiplier to the 2–3 spread quote. The third row gives the feasible price intervals for each set of exact constraints. All intervals condition on the selected blocks and next-SPX kernels.
+Both indices are observed on days 30, 60, 90 and 120. The options expire on day 120. Define $S_T=S_4$, $L=\min_i S_i$, $\bar S=\frac14\sum_i S_i$, $M=\max_i V_i$ and $m=\min_i V_i$. SPX starts at one and VIX is a decimal with $V_0=0.20$.
 
-[Maximum-trigger Asian put](example/research_asian_put_vix_maximum.png) · [Minimum-trigger Asian put](example/research_asian_put_vix_minimum.png) · [Research bounds](example/research_bounds.csv) · [All outputs](example/)
-
-## Five contracts
-
-All contracts observe VIX on days 30, 60, 90 and 120. Write $V_i$ in decimals. The two fixed-strike lookbacks pay in VIX points.
-
-| Contract | Payoff | Strikes (points) |
+| Contract | Payoff per unit of SPX notional | Variable |
 |---|---|---|
-| Maximum call | $(100\max_i V_i-K)^+$ | 16, 20, 24, 28, 32 |
-| Minimum put | $(K-100\min_i V_i)^+$ | 8, 12, 16, 20, 24 |
+| Asian put | $(K-\bar S)^+\mathbf{1}_{\{M>B\}}$ | High barrier |
+| Lookback put | $(K-L)^+\mathbf{1}_{\{M>B\}}$ | High barrier |
+| Weighted SPX put | $(K-S_T)^+M/V_0$ | SPX strike |
+| SPX call | $(S_T-K)^+\mathbf{1}_{\{m>B\}}$ | Low barrier |
+| Double lookback | $(K-L)^+(M-B)^+$ | High barrier |
 
-The calendar call uses the last two fixings. The two Asian puts use a VIX maximum or minimum as a trigger and pay in basis points of SPX notional. The archived [results](example/) cover these original three products. Run the notebook or CLI to generate all five.
+Prices are in basis points of SPX notional. The weighted put varies $K$ from 0.90 to 1.10. All other contracts use $K=1$. The barrier $B$ equals the level times the mean of the four training VIX forwards. High levels range from 1.0 to 1.4 and low levels from 0.7 to 1.1. All triggers are strict. For the double lookback, a VIX excess of six points contributes a factor of 0.06.
+
+The [archived examples](example/) cover the previous product set. Run the notebook or CLI to generate the five hybrid price curves and their bounds.
 
 ## Run the benchmark
 
@@ -59,7 +58,7 @@ Read `precision.csv` alongside `prices.csv`. The control uses the average of fou
 | [priors.py](benchmark/priors.py) | Full signatures of time, log SPX and VIX, order-3 ridge regression |
 | [laws.py](benchmark/laws.py) | History flows, stitching, moment calibration and Sinkhorn projections |
 | [bounds.py](benchmark/bounds.py) | Exact recombination of equivalent histories for each payoff |
-| [payoffs.py](benchmark/payoffs.py) | Calendar, two Asian puts and two VIX lookbacks |
+| [payoffs.py](benchmark/payoffs.py) | Five hybrid SPX–VIX payoffs |
 | [precision.py](benchmark/precision.py) | Control variate and paired grid errors |
 | [experiment.py](benchmark/experiment.py) | Price bounds, dual checks and comparisons |
 | [report.py](benchmark/report.py) | Figures and error tables |
